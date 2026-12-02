@@ -148,5 +148,24 @@ describe('ComparativeFlowService', () => {
       const res = await service.processSelection('user123', 'opcion desconocida');
       expect(res).toBeNull();
     });
+
+    it('debe propagar la frecuencia verificada DTPR de microbuses en resumen y detalle', async () => {
+      jest.spyOn(rutasService, 'getRoutesForDestination').mockResolvedValue([
+        {
+          linea: 'Línea 107',
+          recorrido: 'Acceso directo Hospital de Quilpué: PR-Q-054',
+          tipo: 'Microbús',
+          frecuencia: 'Cada ~15 min (136 viajes/día hábil DTPR)',
+          fuenteUrl: 'https://dtpr.gob.cl',
+        },
+      ]);
+
+      const summary = await service.generateComparativeSummary('user_gtfs', 'Hospital de Quilpué');
+      expect(summary.comparativeData.microbus.lineas).toContain('Línea 107');
+      expect(summary.comparativeData.microbus.frecuencia).toBe('Cada ~15 min (136 viajes/día hábil DTPR)');
+
+      const detail = await service.processSelection('user_gtfs', '1');
+      expect(detail?.telegram.text).toContain('Cada ~15 min (136 viajes/día hábil DTPR)');
+    });
   });
 });

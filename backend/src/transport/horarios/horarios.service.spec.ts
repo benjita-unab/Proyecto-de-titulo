@@ -97,5 +97,26 @@ describe('HorariosService', () => {
       expect(resFuera.status).toBe('FUERA_DE_HORARIO');
       expect(resFuera.isOutOfService).toBe(true);
     });
+
+    it('debe convertir correctamente timestamps ISO UTC (Z) a hora local America/Santiago', () => {
+      // 2026-09-09T18:30:00Z corresponde a 15:30 en America/Santiago (UTC-3 en septiembre horario de verano)
+      const resEnServicioUtc = service.checkHorarioStatus('2026-09-09T18:30:00Z');
+      expect(resEnServicioUtc.status).toBe('EN_SERVICIO');
+      expect(resEnServicioUtc.isOutOfService).toBe(false);
+      expect(resEnServicioUtc.currentTime).toBe('15:30');
+
+      // 2026-09-10T01:45:00Z corresponde a Miércoles 22:45 en America/Santiago (FUERA_DE_HORARIO)
+      const resFueraUtc = service.checkHorarioStatus('2026-09-10T01:45:00Z');
+      expect(resFueraUtc.status).toBe('FUERA_DE_HORARIO');
+      expect(resFueraUtc.isOutOfService).toBe(true);
+      expect(resFueraUtc.currentTime).toBe('22:45');
+    });
+  });
+
+  describe('getLineasResumen / getLineasResumenVerificadas', () => {
+    it('no devuelve líneas ni horarios hardcodeados sin fuente verificada', async () => {
+      expect(service.getLineasResumen('Quilpué')).toEqual([]);
+      await expect(service.getLineasResumenVerificadas('Quilpué')).resolves.toEqual([]);
+    });
   });
 });

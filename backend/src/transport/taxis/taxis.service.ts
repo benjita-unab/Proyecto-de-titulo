@@ -58,6 +58,7 @@ export class TaxisService {
           }),
         2000,
       );
+      timeoutId.unref?.();
     });
 
     let data: any;

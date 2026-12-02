@@ -43,14 +43,14 @@ export interface HorarioServicioDB {
   activo: boolean;
 }
 
-// Datos oficiales y de contingencia para Quilpué y Villa Alemana (Moovit / TMV / Fenur)
+// Datos de contingencia histórica (operador UN1 Fenur cancelado por disolución; desde sept. 2025 operan nuevas empresas reguladas DTPR: https://dtpr.gob.cl/con-operacion-normal-comenzo-el-servicio-de-nuevas-empresas-de-transporte-publico-en-quilpue-y-villa-alemana/)
 const fallbackMedios: MedioTransporte[] = [
   { id_transporte: 'TRANS-C02', nombre_linea: 'Línea C02', tipo_transporte: 'Microbús', empresa_operadora: 'Transportes Quilpué - Villa Alemana (TMV)', activo: true },
-  { id_transporte: 'TRANS-108', nombre_linea: 'Línea 108', tipo_transporte: 'Microbús', empresa_operadora: 'Fenur S.A.', activo: true },
+  { id_transporte: 'TRANS-108', nombre_linea: 'Línea 108', tipo_transporte: 'Microbús', empresa_operadora: 'Nuevas empresas reguladas DTPR (ex UN1 Fenur)', activo: true },
   { id_transporte: 'TRANS-C03', nombre_linea: 'Línea C03', tipo_transporte: 'Microbús', empresa_operadora: 'Transportes Quilpué (TMV)', activo: true },
-  { id_transporte: 'TRANS-111', nombre_linea: 'Línea 111', tipo_transporte: 'Microbús', empresa_operadora: 'Fenur S.A.', activo: true },
+  { id_transporte: 'TRANS-111', nombre_linea: 'Línea 111', tipo_transporte: 'Microbús', empresa_operadora: 'Nuevas empresas reguladas DTPR (ex UN1 Fenur)', activo: true },
   { id_transporte: 'TRANS-Q02', nombre_linea: 'Línea Q02', tipo_transporte: 'Microbús', empresa_operadora: 'TMV Marga Marga', activo: true },
-  { id_transporte: 'TRANS-105D', nombre_linea: 'Línea 105-D', tipo_transporte: 'Microbús', empresa_operadora: 'Fenur S.A.', activo: true },
+  { id_transporte: 'TRANS-105D', nombre_linea: 'Línea 105-D', tipo_transporte: 'Microbús', empresa_operadora: 'Nuevas empresas reguladas DTPR (ex UN1 Fenur)', activo: true },
 ];
 
 const fallbackRecorridos: RecorridoTransporte[] = [

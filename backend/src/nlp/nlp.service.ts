@@ -1,9 +1,105 @@
 import { Injectable } from '@nestjs/common';
 
+export type ContextoComparativo =
+  | 'movilidad'
+  | 'rapidez'
+  | 'economia'
+  | 'caminata'
+  | 'general';
+
+export interface NlpContextHints {
+  origenReferencia: string | null;
+  contextoComparativo: ContextoComparativo;
+  esNocturno: boolean;
+  mencionaMovilidadReducida: boolean;
+  mencionaLluvia: boolean;
+  mencionaCaeOHospital: boolean;
+}
+
 @Injectable()
 export class NlpService {
+  /**
+   * Extrae pistas contextuales (punto de referencia del centro, horario nocturno,
+   * movilidad reducida, lluvia, tipo de comparación) para personalizar y variar
+   * respuestas sin alterar la firma de retorno de processQuery.
+   */
+  extractContextHints(text: string): NlpContextHints {
+    const normalized = text
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+
+    const mencionaCaeOHospital = /\b(?:cae|hospital|hora\s+medica|consultorio|examenes|medicamentos|remedios)\b/i.test(
+      normalized,
+    );
+
+    let origenReferencia: string | null = null;
+    if (
+      /(?:estoy|me\s+encuentro|desde|salgo|en)\s+(?:el\s+)?(?:sector\s+)?belloto(?:\s+norte|\s+sur)?/i.test(
+        normalized,
+      ) ||
+      (mencionaCaeOHospital && /\bbelloto\b/i.test(normalized))
+    ) {
+      origenReferencia = 'El Belloto (Quilpué)';
+    } else if (
+      /(?:estoy|me\s+encuentro|desde|salgo|en)\s+(?:el\s+sector\s+)?los\s+pinos/i.test(
+        normalized,
+      ) ||
+      (mencionaCaeOHospital && /\blos\s+pinos\b/i.test(normalized))
+    ) {
+      origenReferencia = 'Los Pinos (Quilpué)';
+    } else if (/estacion\s*(?:metro\s*)?quilpue|estacion/i.test(normalized)) {
+      origenReferencia = 'Estación Quilpué';
+    } else if (/mall\s*(?:de\s*)?quilpue|\bmall\b/i.test(normalized)) {
+      origenReferencia = 'Mall de Quilpué';
+    } else if (/municipalidad|la\s+muni|\bmuni\b/i.test(normalized)) {
+      origenReferencia = 'Municipalidad de Quilpué';
+    } else if (/plaza\s*(?:de\s*)?quilpue|plaza\s*vieja|plaza\s*irarr?azabal|la\s+plaza/i.test(normalized)) {
+      origenReferencia = 'Plaza de Quilpué';
+    } else if (/los\s+carrera|av\.?\s*los\s+carrera|avenida\s+los\s+carrera/i.test(normalized)) {
+      origenReferencia = 'Av. Los Carrera';
+    } else if (/en\s+el\s+centro|desde\s+el\s+centro|centro\s+de\s+quilpue/i.test(normalized)) {
+      origenReferencia = 'Centro de Quilpué';
+    }
+
+    const mencionaLluvia = /\b(?:lluvia|lloviendo|mojarse|mojarme|temporal)\b/i.test(normalized);
+    const mencionaMovilidadReducida =
+      /\b(?:hombro|hombros|pierna|piernas|rodilla|rodillas|espalda|brazo|tobillo|cadera|dolor|dolores|me\s+duele|molestia|baston|andador|escalon|escalones|peldano|peldanos|movilidad\s+reducida|silla\s+de\s+ruedas|cuesta\s+caminar|me\s+cuesta\s+subir|no\s+son\s+comodas|incomod[oa]s?|super\s+complicad[oa]|complicad[oa]|me\s+siento\s+(?:muy\s+|super\s+)?(?:mal|complicad[oa]|cansad[oa]))\b/i.test(
+        normalized,
+      );
+
+    let contextoComparativo: ContextoComparativo = 'general';
+    if (mencionaMovilidadReducida || mencionaLluvia) {
+      contextoComparativo = 'movilidad';
+    } else if (/\b(?:caminando|a\s+pie|cuadras|caminar)\b/i.test(normalized)) {
+      contextoComparativo = 'caminata';
+    } else if (/\b(?:mas\s+rapido|rapido|apuro|apurado|apurada|directo|sin\s+paradas)\b/i.test(normalized)) {
+      contextoComparativo = 'rapidez';
+    } else if (/\b(?:mas\s+barato|barato|economico|economica|ahorrar)\b/i.test(normalized)) {
+      contextoComparativo = 'economia';
+    }
+
+    const esNocturno =
+      /\b(?:ya\s+es\s+tarde|es\s+tarde|de\s+noche|en\s+la\s+noche|nocturn[oa]|todavia\s+pasan|siguen\s+pasando|madrugada)\b/i.test(
+        normalized,
+      );
+
+    return {
+      origenReferencia,
+      contextoComparativo,
+      esNocturno,
+      mencionaMovilidadReducida,
+      mencionaLluvia,
+      mencionaCaeOHospital,
+    };
+  }
+
   processQuery(text: string) {
     const cleanText = this.cleanText(text);
+    const normalizedForIntents = text
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
 
     // Detectar si el usuario está pidiendo ruta hacia un destino
     // Si la frase tiene estructura de viaje (ej. "colectivo a...", "taxi para ir a...", "cómo llego a..."),
@@ -13,31 +109,9 @@ export class NlpService {
         text,
       );
 
-    // Detectar consulta directa de contactos o servicio de radio taxi (sin destino específico de viaje)
-    const isTaxiQuery =
-      !isTravelIntent &&
-      /\b(?:taxi|taxis|radiotaxi|radiotaxis|radio taxi|radio taxis|central de taxi|centrales de taxi|pedir un taxi|llamar a un taxi|numero de taxi|número de taxi|numeros de radio taxi|números de radio taxi|telefono de taxi|teléfono de taxi)\b/i.test(
-        text,
-      );
-
-    if (isTaxiQuery) {
-      let comuna: string | null = null;
-      if (/quilpu[eé]/i.test(text)) {
-        comuna = 'Quilpué';
-      } else if (/villa\s*alemana|alemana|pe[ñn]ablanca/i.test(text)) {
-        comuna = 'Villa Alemana';
-      }
-
-      return {
-        intent: 'Consultar RadioTaxi',
-        destination: null,
-        comuna,
-      };
-    }
-
-    // Detectar consulta de horarios
+    // 1. Detectar consulta de horarios (incluye horario nocturno y "todavía pasan micros")
     const isScheduleQuery =
-      /horario|horarios|primera salida|primer bus|ultima salida|última salida|ultimo bus|último bus|a que hora|a qué hora|hasta que hora|hasta qué hora|frecuencia/i.test(
+      /horario|horarios|primera salida|primer bus|primera micro|ultima salida|última salida|ultimo bus|último bus|ultima micro|última micro|a que hora|a qué hora|hasta que hora|hasta qué hora|frecuencia|todavia pasan|todavía pasan|siguen pasando|ya es tarde|horario nocturno|cuando pasan|cuándo pasan/i.test(
         text,
       );
 
@@ -57,6 +131,66 @@ export class NlpService {
         intent: 'Consultar Horario',
         destination: null,
         linea,
+        comuna,
+      };
+    }
+
+    // 2. Detectar consulta de beneficios / tarifa rebajada adulto mayor
+    const isBenefitsQuery =
+      /(?:beneficio|beneficios|tarifa rebajada|descuento|cuanto cobran|cuanto sale|cuanto cuesta|valor del pasaje|precio del pasaje|tarifa adulto mayor|pasaje adulto mayor|tercera edad|tarjeta adulto mayor|\btam\b|\bcarnet\b)/i.test(
+        normalizedForIntents,
+      );
+
+    if (isBenefitsQuery) {
+      let comuna: string | null = null;
+      if (/quilpu[eé]/i.test(text)) {
+        comuna = 'Quilpué';
+      } else if (/villa\s*alemana|alemana|pe[ñn]ablanca/i.test(text)) {
+        comuna = 'Villa Alemana';
+      }
+
+      return {
+        intent: 'ConsultarBeneficios',
+        destination: 'Hospital de Quilpué',
+        comuna,
+      };
+    }
+
+    // 3. Detectar consulta comparativa o dolores físicos / movilidad reducida en el lugar
+    // (dolor de hombro, pierna, rodilla, espalda, bastón, lluvia, sentirse complicado, "¿cuál me conviene más?")
+    const isComparisonQuery =
+      /(?:me conviene|cual .*conviene|que .*conviene|que es mas rapido|mas rapido|mas barato|mas economico|no son comodas|que otra opcion|que servicio me sirve|hombro|hombros|pierna|piernas|rodilla|rodillas|espalda|cadera|dolor|dolores|me duele|super complicad[oa]|baston|andador|escalones|peldanos|movilidad reducida|lluvia|lloviendo|ir caminando|comparar|comparacion|micro o colectivo|colectivo o micro|taxi o colectivo|se van directo|pasan por el mismo hospital|que locomocion|que me recomiendan|que me deja|en que paradero me bajo)/i.test(
+        normalizedForIntents,
+      );
+
+    if (isComparisonQuery) {
+      const hints = this.extractContextHints(text);
+      return {
+        intent: 'CompararOpciones',
+        destination: 'Hospital de Quilpué',
+        comuna: 'Quilpué',
+        contextoComparativo: hints.contextoComparativo,
+      };
+    }
+
+    // 4. Detectar consulta directa de contactos o servicio de radio taxi (sin destino específico de viaje)
+    const isTaxiQuery =
+      !isTravelIntent &&
+      /\b(?:taxi|taxis|radiotaxi|radiotaxis|radio taxi|radio taxis|central de taxi|centrales de taxi|pedir un taxi|llamar a un taxi|numero de taxi|número de taxi|numeros de radio taxi|números de radio taxi|telefono de taxi|teléfono de taxi)\b/i.test(
+        text,
+      );
+
+    if (isTaxiQuery) {
+      let comuna: string | null = null;
+      if (/quilpu[eé]/i.test(text)) {
+        comuna = 'Quilpué';
+      } else if (/villa\s*alemana|alemana|pe[ñn]ablanca/i.test(text)) {
+        comuna = 'Villa Alemana';
+      }
+
+      return {
+        intent: 'Consultar RadioTaxi',
+        destination: null,
         comuna,
       };
     }
@@ -122,17 +256,22 @@ export class NlpService {
     let cleaned = text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     // Remove punctuation
     cleaned = cleaned.replace(/[.,;!?¿¡]/g, '');
-    
+
     // Remover palabras de cortesía, saludos y relleno comunes
     cleaned = cleaned.replace(
       /\b(por favor|gracias|hola|como estas|como estan|como esta|como te va|como le va|como les va|buen dia|buenos dias|buenas tardes|buenas noches|buenas|que tal|saludos|mira|necesito que me entregues directamente una linea de bus que|necesito que me des|me gustaria|quisiera|quiero|necesito)\b/g,
       '',
     );
-    
+
     return cleaned.replace(/\s+/g, ' ').trim();
   }
 
   extractDestination(cleanText: string): string | null {
+    // Alias explícito del Hospital CAE de Quilpué (San Martín 1270, esquina Samuel Valencia)
+    if (/\b(?:hospital\s+cae(?:\s+de\s+quilpue)?|el\s+cae|\bcae\b)\b/i.test(cleanText)) {
+      return 'Hospital de Quilpué';
+    }
+
     // Expresiones regulares para detectar la intención y extraer el destino
     // El .* antes de la preposición permite palabras intermedias.
     const patterns = [
@@ -165,6 +304,7 @@ export class NlpService {
       /para llegar a (.*)/,
       /para llegar al (.*)/,
       /para (.*)/,
+      /ir\s+(?:al|a)\s+(.*)/,
       /ir .*a (.*)/,
       /busco (.*)/,
       /a la (.*)/,
@@ -183,7 +323,7 @@ export class NlpService {
         }
       }
     }
-    
+
     // Fallback: Si el texto es relativamente corto (hasta 8 palabras), asumimos que el usuario
     // escribió directamente el destino (ej: "a la plaza de las 40 horas")
     const words = cleanText.split(/\s+/).filter(Boolean);

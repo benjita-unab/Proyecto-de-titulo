@@ -31,7 +31,7 @@ describe('NlpService', () => {
 
       const clean2 = service.cleanText('quiero ir a un lugar bonito');
       expect(service.extractDestination(clean2)).toBe('lugar bonito');
-      
+
       const clean3 = service.cleanText('Hola Cómo estás Mira Necesito que me entregues directamente una línea de bus que pase directamente por el hospital Santo Tomás por favor');
       expect(service.extractDestination(clean3)).toBe('hospital santo tomas');
     });
@@ -111,6 +111,94 @@ describe('NlpService', () => {
         linea: null,
         comuna: 'Quilpué',
       });
+    });
+
+    it('should detect CompararOpciones (movilidad) for shoulder/leg pain or feeling complicated on-site without ambulance triage', () => {
+      const resMall = service.processQuery(
+        'Si me siento súper complicado necesito saber qué servicio me sirve, ya que estoy en el mall.',
+      );
+      expect(resMall.intent).toBe('CompararOpciones');
+      expect((resMall as any).contextoComparativo).toBe('movilidad');
+      expect(resMall.destination).toBe('Hospital de Quilpué');
+
+      const resDolor = service.processQuery(
+        'Estoy en el mall con un dolor fuerte en el hombro y en la pierna, ¿qué transporte me sirve?',
+      );
+      expect(resDolor.intent).toBe('CompararOpciones');
+      expect((resDolor as any).contextoComparativo).toBe('movilidad');
+      const hints = service.extractContextHints(
+        'Estoy en el mall con un dolor fuerte en el hombro y en la pierna, ¿qué transporte me sirve?',
+      );
+      expect(hints.origenReferencia).toBe('Mall de Quilpué');
+      expect(hints.mencionaMovilidadReducida).toBe(true);
+    });
+
+    it('should detect ConsultarBeneficios for senior fare and benefit queries', () => {
+      const res1 = service.processQuery(
+        'Mijito, ¿cuánto cobran a un adulto mayor desde el centro al Hospital CAE en micro o colectivo?',
+      );
+      expect(res1.intent).toBe('ConsultarBeneficios');
+
+      const res2 = service.processQuery('¿Qué beneficios tiene el adulto mayor en la micro?');
+      expect(res2.intent).toBe('ConsultarBeneficios');
+    });
+
+    it('should detect CompararOpciones for mobility, speed, comfort, and comparison queries', () => {
+      const resRodilla = service.processQuery(
+        '¿Qué me conviene más desde el centro? Es que tengo problemas en la rodilla.',
+      );
+      expect(resRodilla.intent).toBe('CompararOpciones');
+      expect((resRodilla as any).contextoComparativo).toBe('movilidad');
+
+      const resRapido = service.processQuery(
+        '¿Qué es más rápido para ir al Hospital CAE desde el centro, un colectivo o un microbús?',
+      );
+      expect(resRapido.intent).toBe('CompararOpciones');
+      expect((resRapido as any).contextoComparativo).toBe('rapidez');
+
+      const resLluvia = service.processQuery(
+        'Oiga, estoy en el mall con lluvia y uso bastón, ¿qué me deja justo en la entrada del hospital?',
+      );
+      expect(resLluvia.intent).toBe('CompararOpciones');
+      expect((resLluvia as any).contextoComparativo).toBe('movilidad');
+    });
+
+    it('should detect night schedule queries and CAE destination alias', () => {
+      const resNocturno = service.processQuery(
+        'Ya es tarde, estoy cerca de la plaza de Quilpué y debo ir al hospital, ¿todavía pasan micros?',
+      );
+      expect(resNocturno.intent).toBe('Consultar Horario');
+
+      const resCae = service.processQuery(
+        'Acabo de bajarme en la Estación Quilpué y tengo hora en el CAE, ¿cómo llego?',
+      );
+      expect(resCae).toEqual({ intent: 'Buscar Ruta', destination: 'Hospital de Quilpué' });
+
+      const hints = service.extractContextHints(
+        'Oiga, estoy en el mall con lluvia y uso bastón, ¿qué me deja justo en la entrada del hospital?',
+      );
+      expect(hints.origenReferencia).toBe('Mall de Quilpué');
+      expect(hints.mencionaLluvia).toBe(true);
+      expect(hints.mencionaMovilidadReducida).toBe(true);
+    });
+
+    it('should recognize El Belloto as a Quilpué origin toward Hospital CAE without hijacking Feria El Belloto destination', () => {
+      const resBelloto = service.processQuery(
+        'Estoy en El Belloto y necesito ir al hospital',
+      );
+      expect(resBelloto.intent).toBe('Buscar Ruta');
+      expect(resBelloto.destination).toBe('hospital');
+
+      const hintsBelloto = service.extractContextHints(
+        'Estoy en El Belloto y necesito ir al Hospital CAE',
+      );
+      expect(hintsBelloto.origenReferencia).toBe('El Belloto (Quilpué)');
+      expect(hintsBelloto.mencionaCaeOHospital).toBe(true);
+
+      const hintsDestinoBelloto = service.extractContextHints(
+        'Quiero ir a Feria El Belloto',
+      );
+      expect(hintsDestinoBelloto.origenReferencia).toBeNull();
     });
   });
 });

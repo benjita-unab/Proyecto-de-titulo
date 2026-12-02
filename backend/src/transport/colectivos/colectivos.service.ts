@@ -116,6 +116,7 @@ export class ColectivosService {
 
         const timeoutPromise = new Promise<{ data: any; error: any }>((resolve) => {
           timeoutId = setTimeout(() => resolve({ data: null, error: new Error('Timeout Supabase') }), 1200);
+          timeoutId.unref?.();
         });
 
         const { data, error } = (await Promise.race([queryPromise, timeoutPromise])) as any;

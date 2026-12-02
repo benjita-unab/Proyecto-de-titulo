@@ -18,6 +18,9 @@ export class HaversineService {
   private readonly logger = new Logger(HaversineService.name);
   private supabase: SupabaseClient | null = null;
   private readonly RADIO_TIERRA_METROS = 6371000; // Radio medio de la Tierra
+  private paradasCache: ParadaData[] | null = null;
+  private paradasCacheExpiresAt = 0;
+  private readonly PARADAS_CACHE_TTL_MS = 60_000; // 60 s de caché en memoria (R-08)
 
   constructor(
     @Optional() private readonly configService?: ConfigService,
@@ -109,6 +112,10 @@ export class HaversineService {
    */
   async getParadasList(): Promise<ParadaData[]> {
     if (this.supabase) {
+      if (this.paradasCache && Date.now() < this.paradasCacheExpiresAt) {
+        return this.paradasCache;
+      }
+
       try {
         let timeoutId: NodeJS.Timeout;
         const fetchPromise = this.supabase
@@ -120,13 +127,14 @@ export class HaversineService {
 
         const timeoutPromise = new Promise<{ data: any; error: any }>((resolve) => {
           timeoutId = setTimeout(() => resolve({ data: null, error: new Error('Timeout Supabase') }), 1200);
+          timeoutId.unref?.();
         });
 
         const { data, error } = (await Promise.race([fetchPromise, timeoutPromise])) as any;
         clearTimeout(timeoutId!);
 
         if (!error && Array.isArray(data) && data.length > 0) {
-          return data.filter((p) => {
+          const verifiedParadas = data.filter((p) => {
             const lat = Number(p.latitud);
             const lng = Number(p.longitud);
             return p.verificado === true
@@ -150,6 +158,11 @@ export class HaversineService {
             verificado: true,
             fuenteUrl: p.fuente_url,
           }));
+          if (verifiedParadas.length > 0) {
+            this.paradasCache = verifiedParadas;
+            this.paradasCacheExpiresAt = Date.now() + this.PARADAS_CACHE_TTL_MS;
+          }
+          return verifiedParadas;
         }
       } catch (err) {
         this.logger.warn(`Error al consultar paradas en Supabase: ${err}. Usando contingencia local.`);
@@ -161,9 +174,17 @@ export class HaversineService {
     );
   }
 
+  private matchesComuna(paradaComuna?: string | null, targetComuna?: string): boolean {
+    if (!targetComuna || !targetComuna.trim()) return true;
+    if (!paradaComuna) return false;
+    const norm = (val: string) =>
+      val.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    return norm(paradaComuna) === norm(targetComuna);
+  }
+
   /**
    * Tareas 2, 5 y 7 (HU #3): Encuentra la parada más cercana con radio progresivo (500m inicial).
-   * Si las coordenadas no son válidas o se está probando, conmuta a referencia de Quilpué sin error.
+   * Si se indica comuna (ej. "Quilpué"), restringe estrictamente la búsqueda a paraderos de esa comuna.
    * Si es para radiotaxi (soloPuntosSeguros: true), prioriza puntos seguros de espera.
    */
   async findClosestStop(
@@ -172,6 +193,7 @@ export class HaversineService {
     options: {
       radioInicialMetros?: number;
       soloPuntosSeguros?: boolean;
+      comuna?: string;
     } = {},
   ): Promise<ParadaCercanaResultado | null> {
     if (!this.validateCoordinates(userLat, userLng)) {
@@ -184,9 +206,12 @@ export class HaversineService {
     }
 
     const paradas = await this.getParadasList();
-    const candidatas = options.soloPuntosSeguros
-      ? paradas.filter((p) => p.esPuntoSeguro && p.verificado && Boolean(p.fuenteUrl?.startsWith('https://')))
-      : paradas.filter((p) => p.verificado && Boolean(p.fuenteUrl?.startsWith('https://')));
+    const candidatas = paradas.filter((p) => {
+      if (!p.verificado || !Boolean(p.fuenteUrl?.startsWith('https://'))) return false;
+      if (options.soloPuntosSeguros && !p.esPuntoSeguro) return false;
+      if (!this.matchesComuna(p.comuna, options.comuna)) return false;
+      return true;
+    });
 
     if (candidatas.length === 0) {
       if (this.mqttService) {
@@ -242,6 +267,7 @@ export class HaversineService {
       lineasPermitidas: string[];
       radioInicialMetros?: number;
       maxResultados?: number;
+      comuna?: string;
     },
   ): Promise<ParadaCercanaResultado[]> {
     if (!this.validateCoordinates(userLat, userLng)) {
@@ -251,10 +277,14 @@ export class HaversineService {
     const lineas = [...new Set(options.lineasPermitidas.map((linea) => linea.trim()).filter(Boolean))];
     if (lineas.length === 0) return [];
 
-    const paradas = await this.getParadasList();
+    const paradas = (await this.getParadasList()).filter((parada) =>
+      this.matchesComuna(parada.comuna, options.comuna),
+    );
     const radioInicial = options.radioInicialMetros || 500;
     const resultados = lineas.flatMap((linea) => {
       const lineaNorm = linea.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const escapedLinea = lineaNorm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const exactLineRegex = new RegExp(`(?:^|[^a-z0-9])${escapedLinea}(?:$|[^a-z0-9])`, 'i');
       const candidatas = paradas.filter((parada) => {
         const asociadas = (parada.lineasAsociadas || '')
           .toLowerCase()
@@ -262,7 +292,7 @@ export class HaversineService {
           .replace(/[\u0300-\u036f]/g, '');
         return parada.verificado
           && Boolean(parada.fuenteUrl?.startsWith('https://'))
-          && asociadas.includes(lineaNorm);
+          && exactLineRegex.test(asociadas);
       });
 
       const masCercana = candidatas

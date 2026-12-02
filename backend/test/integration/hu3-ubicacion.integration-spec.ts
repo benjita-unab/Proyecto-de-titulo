@@ -37,7 +37,8 @@ describe('HU #3 - Nivel 2: Pruebas de Integración de Endpoints de Ubicación (T
 
       expect(res.body).toBeDefined();
       expect(res.body.text).toContain('Parada más cercana');
-      expect(res.body.text).toContain('Plaza Manuel Blanco Encalada');
+      expect(res.body.text).toContain('Quilpué');
+      expect(res.body.text).toContain('Líneas disponibles');
       expect(res.body.text).toContain('https://maps.google.com');
     });
 

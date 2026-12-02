@@ -123,5 +123,27 @@ describe('RutasService', () => {
       (service as any).supabase = null;
       await expect(service.getRoutesForDestination('Hospital de Quilpué')).resolves.toEqual([]);
     });
+
+    it('propaga la frecuencia verificada DTPR cuando existe en recorrido_transporte', async () => {
+      const mockData = [
+        {
+          nombre_recorrido: 'Villa Alemana - Playa Ancha',
+          calles_principales: 'Acceso directo Hospital de Quilpué: PR-Q-054 San Martin esq. Buenos Aires',
+          frecuencia: 'Cada ~15 min (136 viajes/día hábil DTPR)',
+          fuente_url: 'https://dtpr.gob.cl',
+          evidencia_fuente: 'GTFS oficial DTPR Gran Valparaíso: route_short_name=107',
+          medio_transporte: {
+            nombre_linea: 'Línea 107',
+            tipo_transporte: 'Microbús',
+          },
+        },
+      ];
+      const query = createQuery({ data: mockData, error: null });
+      (service as any).supabase = { from: jest.fn().mockReturnValue(query) };
+
+      const result = await service.getRoutesForDestination('Hospital de Quilpué');
+      expect(result).toHaveLength(1);
+      expect(result[0].frecuencia).toBe('Cada ~15 min (136 viajes/día hábil DTPR)');
+    });
   });
 });

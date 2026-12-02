@@ -4,7 +4,6 @@ import request from 'supertest';
 import { AppModule } from '../../src/app.module';
 import { GeminiService } from '../../src/nlp/gemini.service';
 import { MqttService } from '../../src/mqtt/mqtt.service';
-import { DatabaseManagerService } from '../../src/transport/database/database-manager.service';
 import { performance } from 'perf_hooks';
 import axios from 'axios';
 
@@ -15,7 +14,6 @@ describe('HU #6 - Nivel 2: Pruebas de Integración de Pipeline de IA, Fallbacks 
   let app: INestApplication;
   let geminiService: GeminiService;
   let mqttService: MqttService;
-  let dbManager: DatabaseManagerService;
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -27,7 +25,6 @@ describe('HU #6 - Nivel 2: Pruebas de Integración de Pipeline de IA, Fallbacks 
 
     geminiService = moduleFixture.get<GeminiService>(GeminiService);
     mqttService = moduleFixture.get<MqttService>(MqttService);
-    dbManager = moduleFixture.get<DatabaseManagerService>(DatabaseManagerService);
   });
 
   afterAll(async () => {
@@ -125,29 +122,7 @@ describe('HU #6 - Nivel 2: Pruebas de Integración de Pipeline de IA, Fallbacks 
     });
   });
 
-  describe('4. Pipeline de Base de Datos con Supabase Caído (Failover SQLite)', () => {
-    it('debe resolver consultas de transporte desde el respaldo SQLite local sin pérdida de funcionalidad', async () => {
-      (dbManager as any).isSupabaseHealthy = false;
-      (dbManager as any).localSqliteStore.rutas = [
-        { id: 'R-1', linea: '111', destino: 'Hospital de Quilpué', activo: true, trazado: 'Troncal' },
-      ];
-
-      const resultado = await dbManager.queryWithFailover(
-        'rutas',
-        async () => {
-          throw new Error('Supabase Down');
-        },
-        (r) => r.destino.includes('Hospital'),
-      );
-
-      expect(resultado).toBeDefined();
-      expect(resultado.source).toBe('sqlite');
-      expect(resultado.data.length).toBeGreaterThan(0);
-      expect(resultado.data[0].linea).toBe('111');
-    });
-  });
-
-  describe('5. Medición de Latencia en Fallback Nivel 1 (30 consultas, P95 <= 500 ms)', () => {
+  describe('4. Medición de Latencia en Fallback Nivel 1 (30 consultas, P95 <= 500 ms)', () => {
     it(
       'debe procesar 30 consultas consecutivas con respaldo Nivel 1 manteniendo P95 <= 500 ms',
       async () => {

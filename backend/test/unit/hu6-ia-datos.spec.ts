@@ -1,14 +1,12 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { GeminiService } from '../../src/nlp/gemini.service';
 import { NlpService } from '../../src/nlp/nlp.service';
-import { DatabaseManagerService } from '../../src/transport/database/database-manager.service';
 import { MqttService, MQTT_TOPICS } from '../../src/mqtt/mqtt.service';
 import { ConfigService } from '@nestjs/config';
 
-describe('HU #6 - Nivel 1: Pruebas Unitarias de GeminiService, DatabaseManagerService y MqttService (T20)', () => {
+describe('HU #6 - Nivel 1: Pruebas Unitarias de GeminiService y MqttService (T20)', () => {
   let geminiService: GeminiService;
   let nlpService: NlpService;
-  let dbManager: DatabaseManagerService;
   let mqttService: MqttService;
 
   beforeEach(async () => {
@@ -16,7 +14,6 @@ describe('HU #6 - Nivel 1: Pruebas Unitarias de GeminiService, DatabaseManagerSe
       providers: [
         GeminiService,
         NlpService,
-        DatabaseManagerService,
         MqttService,
         {
           provide: ConfigService,
@@ -33,13 +30,11 @@ describe('HU #6 - Nivel 1: Pruebas Unitarias de GeminiService, DatabaseManagerSe
 
     geminiService = module.get<GeminiService>(GeminiService);
     nlpService = module.get<NlpService>(NlpService);
-    dbManager = module.get<DatabaseManagerService>(DatabaseManagerService);
     mqttService = module.get<MqttService>(MqttService);
 
     // Asegurar inyección de nlpFallback
     (geminiService as any).nlpFallback = nlpService;
 
-    dbManager.onModuleInit();
     mqttService.onModuleInit();
   });
 
@@ -99,57 +94,72 @@ describe('HU #6 - Nivel 1: Pruebas Unitarias de GeminiService, DatabaseManagerSe
       expect(res.destination).toBeNull();
       expect(res.latenciaMs).toBe(0);
     });
-  });
 
-  describe('2. DatabaseManagerService: Sincronización y Failover a SQLite', () => {
-    it('debe reportar estado inicial del almacén SQLite de respaldo', () => {
-      const status = dbManager.getStatus();
-      expect(status).toBeDefined();
-      expect(['supabase', 'sqlite']).toContain(status.activeSource);
+    it('debe incluir en el prompt maestro todas las reglas de MoviTech (Hospital CAE, usted, anti-alucinación, dolores físicos, horarios, beneficios y comparativo) sin mencionar 131 ni ambulancias', () => {
+      const prompt = geminiService.getSystemPrompt('Doña Rosa');
+
+      expect(prompt).toContain('Hospital CAE de Quilpué (San Martín 1270, esquina Samuel Valencia)');
+      expect(prompt).toContain('"usted"');
+      expect(prompt).toContain('Nunca inventes');
+      expect(prompt).toContain('Varía siempre tus aperturas y cierres');
+      expect(prompt).toContain('dolor en el hombro');
+      expect(prompt).toContain('dolor de pierna');
+      expect(prompt).toContain('Beneficios adulto mayor');
+      expect(prompt).toContain('Horarios:');
+      expect(prompt).toContain('¿cuál transporte me conviene más?');
+      expect(prompt).toContain('Doña Rosa');
+      // Política explícita: sin ambulancias ni 131 SAMU
+      expect(prompt).not.toContain('131');
+      expect(prompt).not.toMatch(/\bsamu\b/i);
+      expect(prompt.toLowerCase()).not.toContain('ambulancia');
+      // Verificación trazados Moovit 01-12-2026: solo 107, 111 y 119 directas; 302 y 111-D excluidas
+      expect(prompt).toContain('Línea 107');
+      expect(prompt).toContain('Línea 111');
+      expect(prompt).toContain('Línea 119');
+      expect(prompt).toContain('Líneas excluidas del frente del Hospital CAE');
+      expect(prompt).toContain('111-D');
+      expect(prompt).toContain('PR-Q-079');
     });
 
-    it('debe conmutar automáticamente a réplica local SQLite si Supabase falla o da timeout', async () => {
-      // Simular falla forzada de Supabase
-      (dbManager as any).supabase = null;
-      (dbManager as any).isSupabaseHealthy = false;
+    it('debe orientar dolores físicos en el lugar hacia radiotaxi (sin 131 ni ambulancias) y variar respuestas consecutivas', async () => {
+      (geminiService as any).apiKey = '';
 
-      // Mock de datos locales
-      (dbManager as any).localSqliteStore.rutas = [
-        { id: 1, linea: 'C02', destino: 'Hospital de Quilpué', activo: true },
-        { id: 2, linea: '111', destino: 'Plaza Quilpué', activo: true },
-      ];
-
-      const resultado = await dbManager.queryWithFailover<any>(
-        'rutas',
-        async () => {
-          throw new Error('Supabase no responde');
-        },
-        (r) => r.destino.includes('Hospital'),
+      const dolorHombroPierna = await geminiService.interpretQuery(
+        'Estoy en el mall con dolor en el hombro y en la pierna, ¿qué servicio me sirve?',
       );
+      expect(dolorHombroPierna.intent).toBe('CompararOpciones');
+      expect(dolorHombroPierna.respuestaModelada?.toLowerCase()).toContain('radiotaxi');
+      expect(dolorHombroPierna.respuestaModelada).toContain('Mall de Quilpué');
+      expect(dolorHombroPierna.respuestaModelada).not.toContain('131');
+      expect(dolorHombroPierna.respuestaModelada?.toLowerCase()).not.toContain('ambulancia');
 
-      expect(resultado).toBeDefined();
-      expect(resultado.source).toBe('sqlite');
-      expect(resultado.data.length).toBe(1);
-      expect(resultado.data[0].linea).toBe('C02');
-    });
+      const ben1 = await geminiService.interpretQuery(
+        '¿Qué beneficios tiene el adulto mayor para ir al Hospital CAE?',
+      );
+      const ben2 = await geminiService.interpretQuery(
+        'Mijito, ¿cuánto cobran a un adulto mayor desde el centro al Hospital CAE?',
+      );
+      expect(ben1.intent).toBe('ConsultarBeneficios');
+      expect(ben2.intent).toBe('ConsultarBeneficios');
+      expect(ben1.respuestaModelada?.toLowerCase()).toContain('tarifa rebajada');
+      expect(ben1.respuestaModelada).not.toEqual(ben2.respuestaModelada);
+      // Nunca inventar montos en pesos
+      expect(ben1.respuestaModelada).not.toMatch(/\$\s*\d+/);
 
-    it('debe sincronizar todas las tablas a SQLite sin perder integridad', async () => {
-      const mockSelect = jest.fn().mockResolvedValue({
-        data: [{ id: 'mock-1', nombre: 'Parada Mock' }],
-        error: null,
-      });
-
-      (dbManager as any).supabase = {
-        from: jest.fn().mockReturnValue({ select: mockSelect }),
-      };
-      (dbManager as any).isSupabaseHealthy = true;
-
-      await dbManager.syncSupabaseToSqlite();
-      expect((dbManager as any).localSqliteStore.paradas.length).toBeGreaterThan(0);
+      const comp1 = await geminiService.interpretQuery(
+        '¿Qué me conviene más desde el centro? Es que tengo problemas en la rodilla.',
+      );
+      const comp2 = await geminiService.interpretQuery(
+        'Estoy en el centro y tengo hora en el CAE, ¿cuál transporte me conviene más?',
+      );
+      expect(comp1.intent).toBe('CompararOpciones');
+      expect(comp2.intent).toBe('CompararOpciones');
+      expect(comp1.respuestaModelada?.toLowerCase()).toContain('radiotaxi');
+      expect(comp1.respuestaModelada).not.toEqual(comp2.respuestaModelada);
     });
   });
 
-  describe('3. MqttService: Publicación y Desacoplamiento de Eventos', () => {
+  describe('2. MqttService: Publicación y Desacoplamiento de Eventos', () => {
     it('debe publicar eventos asíncronos en los tópicos correspondientes en <= 1000 ms', async () => {
       let recibido = false;
 

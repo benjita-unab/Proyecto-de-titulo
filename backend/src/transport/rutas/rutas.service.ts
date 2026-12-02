@@ -6,6 +6,7 @@ export interface RouteOption {
   linea: string;
   recorrido: string;
   tipo: string;
+  frecuencia?: string;
   fuenteUrl?: string;
 }
 
@@ -45,6 +46,7 @@ export class RutasService {
           .select(`
             nombre_recorrido,
             calles_principales,
+            frecuencia,
             fuente_url,
             evidencia_fuente,
             medio_transporte (
@@ -66,6 +68,7 @@ export class RutasService {
 
         const timeoutPromise = new Promise<{ data: any; error: any }>((resolve) => {
           timeoutId = setTimeout(() => resolve({ data: null, error: new Error('Timeout Supabase') }), 2000);
+          timeoutId.unref?.();
         });
 
         const { data, error } = (await Promise.race([fetchPromise, timeoutPromise])) as any;
@@ -82,6 +85,9 @@ export class RutasService {
               linea: medio?.nombre_linea || route.nombre_recorrido,
               recorrido: route.calles_principales,
               tipo: medio?.tipo_transporte || 'Microbús',
+              ...(typeof route.frecuencia === 'string' && route.frecuencia.trim()
+                ? { frecuencia: route.frecuencia.trim() }
+                : {}),
               fuenteUrl: route.fuente_url,
             };
           });

@@ -48,8 +48,12 @@ describe('TelegramService', () => {
         const labels = keyboard.keyboard.flat().map((button) => button.text);
 
         expect(labels).toContain('📍 Compartir mi ubicación');
+        expect(labels).toContain('🚉 Estación Quilpué');
+        expect(labels).toContain('🏛️ Plaza de Quilpué');
+        expect(labels).toContain('🏬 Mall de Quilpué');
+        expect(labels).toContain('🏢 Municipalidad de Quilpué');
+        expect(labels).toContain('📍 El Belloto');
         expect(labels).toContain('🏥 Hospital de Quilpué');
-        expect(labels).toContain('🎪 Feria El Belloto');
         expect(labels.some((label) => label.startsWith('📍 Simular'))).toBe(false);
       });
 
@@ -957,7 +961,7 @@ describe('TelegramService', () => {
       );
     });
 
-    it('debe enviar resumen comparativo y botones inline_keyboard al consultar un destino', async () => {
+    it('debe enviar resumen comparativo en un solo mensaje con teclado inferior dinámico al consultar un destino', async () => {
       mockedAxios.post.mockResolvedValue({ data: { ok: true } });
 
       const result = await interactiveService.syncTelegramEventWithRoutes(
@@ -972,34 +976,17 @@ describe('TelegramService', () => {
         'Plaza de Quilpué',
       );
       expect(result.replyMarkup).toBeDefined();
-      expect(result.replyMarkup.inline_keyboard.length).toBe(2);
 
-      // Debe haber enviado el mensaje para habilitar la ubicación
-      expect(mockedAxios.post).toHaveBeenCalledWith(
-        expect.stringContaining('/sendMessage'),
-        expect.objectContaining({
-          chat_id: 112233,
-          text: expect.stringContaining('Para encontrar tu parada más cercana'),
-          reply_markup: expect.objectContaining({
-            keyboard: expect.any(Array),
-          }),
-        }),
-      );
-
-      // Y el mensaje comparativo de opciones con inline keyboard
       expect(mockedAxios.post).toHaveBeenCalledWith(
         expect.stringContaining('/sendMessage'),
         expect.objectContaining({
           chat_id: 112233,
           text: expect.stringContaining('OPCIONES DE TRANSPORTE'),
-          reply_markup: expect.objectContaining({
-            inline_keyboard: expect.any(Array),
-          }),
         }),
       );
     });
 
-    it('debe mostrar simulación desde Estación Quilpué si faltan opciones verificadas', async () => {
+    it('no debe inyectar el botón de simulación al consultar un destino en flujo normal', async () => {
       mockedAxios.post.mockResolvedValue({ data: { ok: true } });
       mockComparativeFlow.generateComparativeSummary.mockResolvedValueOnce({
         destination: 'Hospital de Quilpué',
@@ -1009,29 +996,21 @@ describe('TelegramService', () => {
         telegramResponse: {
           text: 'Opciones disponibles',
           parse_mode: 'HTML',
-          reply_markup: { inline_keyboard: [] },
         },
       });
 
-      await interactiveService.syncTelegramEventWithRoutes(
+      const result = await interactiveService.syncTelegramEventWithRoutes(
         112233,
         '🏥 Hospital de Quilpué',
         'Ana',
       );
 
-      expect(mockedAxios.post).toHaveBeenCalledWith(
-        expect.stringContaining('/sendMessage'),
-        expect.objectContaining({
-          text: expect.stringContaining('Faltan opciones de transporte verificadas'),
-          reply_markup: expect.objectContaining({
-            keyboard: expect.arrayContaining([
-              expect.arrayContaining([
-                expect.objectContaining({ text: '🧪 Simular desde Estación Quilpué' }),
-              ]),
-            ]),
-          }),
-        }),
-      );
+      expect(result.success).toBe(true);
+      expect(result.replyMarkup.inline_keyboard).toBeUndefined();
+      expect(result.replyMarkup.keyboard).toBeDefined();
+      const allButtonTexts = result.replyMarkup.keyboard.flat().map((b: any) => b.text);
+      expect(allButtonTexts).toContain('🚌 Microbús');
+      expect(allButtonTexts).not.toContain('🧪 Simular desde Estación Quilpué');
     });
 
     it('debe responder con seguridad y mostrar simulación si no hay radiotaxis verificados', async () => {
@@ -1042,8 +1021,8 @@ describe('TelegramService', () => {
       const noDataFormatter = {
         escapeHtml: jest.fn((text: string) => text),
         formatRadioTaxisResponse: jest.fn().mockReturnValue({
-        text: 'No hay contactos verificables disponibles.',
-        parse_mode: 'HTML',
+          text: 'No hay contactos verificables disponibles.',
+          parse_mode: 'HTML',
         }),
       };
       const noDataService = new TelegramService(
@@ -1109,7 +1088,7 @@ describe('TelegramService', () => {
       expect(mockHaversine.findClosestStop).toHaveBeenCalledWith(
         -33.045,
         -71.4428,
-        { radioInicialMetros: 500 },
+        { radioInicialMetros: 500, comuna: 'Quilpué' },
       );
     });
 
@@ -1180,6 +1159,473 @@ describe('TelegramService', () => {
       expect(result.success).toBe(true);
       expect(mockComparativeFlow.processSelection).toHaveBeenCalledWith('112233', '3');
       expect(result.replyText).toContain('Centrales de Radio Taxi');
+    });
+
+    it('debe aceptar ubicación GPS compartida desde Villa Alemana (Marga Marga) sin bloqueo de 4 km', async () => {
+      mockedAxios.post.mockResolvedValue({ data: { ok: true } });
+      const mockHaversine = {
+        validateCoordinates: jest.fn().mockReturnValue(true),
+        calculateDistance: jest.fn().mockReturnValue(6500), // ~6.5 km dentro de Marga Marga
+        findClosestStop: jest.fn().mockResolvedValue({
+          parada: {
+            idParada: 'PR-A-001',
+            codigoParada: 'PR-A-001',
+            nombre: 'Av. Valparaiso esq. Santiago',
+            direccion: 'Av. Valparaiso esq. Santiago, Villa Alemana',
+            latitud: -33.043,
+            longitud: -71.374,
+            comuna: 'Villa Alemana',
+            esPuntoSeguro: true,
+            tipoParada: 'Microbús (Paradero Oficial DTPR)',
+            lineasAsociadas: 'Línea 107, Línea 119',
+            verificado: true,
+            fuenteUrl: 'https://dtpr.gob.cl',
+          },
+          distanciaMetros: 50.5,
+          radioAplicadoMetros: 500,
+          radioAmpliado: false,
+          googleMapsUrl: 'https://maps.google.com/?q=-33.043,-71.374',
+          googleMapsDirectionsUrl: 'https://maps.google.com/maps?saddr=-33.043,-71.374&daddr=-33.043,-71.374&dirflg=w',
+        }),
+      };
+      const geoFormatter = {
+        formatNearbyStopResponse: jest.fn().mockReturnValue({
+          text: '📍 Paradero cercano en Villa Alemana',
+          parse_mode: 'HTML',
+        }),
+      };
+      const geoService = new TelegramService(
+        { get: jest.fn().mockReturnValue(mockBotToken) } as any,
+        geoFormatter as any,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        mockHaversine as any,
+      );
+
+      const update: TelegramUpdate = {
+        update_id: 99010,
+        message: {
+          message_id: 410,
+          date: 1710000100,
+          chat: { id: 112233, type: 'private' },
+          from: { id: 112233, is_bot: false, first_name: 'Rosa' },
+          location: { latitude: -33.043, longitude: -71.374 },
+        },
+      };
+
+      const result = await geoService.handleIncomingUpdate(update);
+      expect(result.processed).toBe(true);
+      expect(result.sent).toBe(true);
+      expect(mockHaversine.findClosestStop).toHaveBeenCalledWith(-33.043, -71.374, {
+        radioInicialMetros: 500,
+        comuna: 'Quilpué',
+      });
+      expect(geoFormatter.formatNearbyStopResponse).toHaveBeenCalled();
+
+      const sentPayload = mockedAxios.post.mock.calls.at(-1)?.[1] as any;
+      const allButtonTexts = (sentPayload?.reply_markup?.keyboard || [])
+        .flat()
+        .map((b: any) => b.text);
+      expect(allButtonTexts).toContain('🚌 Microbús');
+      expect(allButtonTexts).toContain('🚕 Colectivo');
+      expect(allButtonTexts).toContain('🚖 Radio Taxi');
+    });
+
+    it('debe guiar el flujo completo con teclado inferior dinámico (sin inline_keyboard): destino -> Microbús -> pedir ubicación -> reiniciar', async () => {
+      mockedAxios.post.mockResolvedValue({ data: { ok: true } });
+      let sessionDest: string | null = null;
+      const flowMock: any = {
+        generateComparativeSummary: jest.fn().mockImplementation(async (_uid: string, dest: string) => {
+          sessionDest = dest;
+          return {
+            destination: dest,
+            hasMissingVerifiedOptions: false,
+            telegramResponse: {
+              text: `🧭 <b>OPCIONES DE TRANSPORTE A: ${dest.toUpperCase()}</b>`,
+              parse_mode: 'HTML',
+              reply_markup: {
+                keyboard: [
+                  [{ text: '🚌 Microbús' }, { text: '🚕 Colectivo' }],
+                  [{ text: '🚖 Radio Taxi' }],
+                  [{ text: '📍 Compartir mi ubicación', request_location: true }],
+                  [{ text: '🔄 Otra consulta' }, { text: '✅ Finalizar' }],
+                ],
+                resize_keyboard: true,
+              },
+            },
+          };
+        }),
+        getSessionDestination: jest.fn().mockImplementation(() => sessionDest),
+        getSessionLocation: jest.fn().mockReturnValue(null),
+        setSessionMode: jest.fn(),
+        clearSession: jest.fn().mockImplementation(() => {
+          sessionDest = null;
+        }),
+        processSelection: jest.fn(),
+      };
+      const mockRutas = {
+        getRoutesForDestination: jest.fn().mockResolvedValue([
+          { linea: 'Línea 107', recorrido: 'Hospital', tipo: 'Microbús', frecuencia: 'Cada ~16 min' },
+        ]),
+      };
+      const flowFormatter = {
+        escapeHtml: jest.fn((t: string) => t),
+        formatWelcomeMessage: jest.fn().mockReturnValue({ text: '¡Hola! Bienvenido a MoviTech.', parse_mode: 'HTML' }),
+      };
+
+      const flowService = new TelegramService(
+        { get: jest.fn().mockReturnValue(mockBotToken) } as any,
+        flowFormatter as any,
+        undefined,
+        mockRutas as any,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        flowMock,
+      );
+
+      // Paso 1: Elegir destino
+      const step1 = await flowService.syncTelegramEventWithRoutes(555, '🏥 Hospital de Quilpué', 'Rosa');
+      expect(step1.replyMarkup.inline_keyboard).toBeUndefined();
+      expect(step1.replyMarkup.keyboard[0][0].text).toBe('🚌 Microbús');
+
+      // Paso 2: Tocar botón inferior "🚌 Microbús" -> cambia teclado a pedir ubicación
+      const step2 = await flowService.syncTelegramEventWithRoutes(555, '🚌 Microbús', 'Rosa');
+      expect(step2.replyText).toContain('Compartir mi ubicación');
+      expect(step2.replyText).toContain('Línea 107');
+      expect(step2.replyMarkup.inline_keyboard).toBeUndefined();
+      expect(step2.replyMarkup.keyboard[0][0].request_location).toBe(true);
+      expect(step2.replyMarkup.keyboard[1][0].text).toBe('📋 Ver sin ubicación');
+
+      // Paso 3: Tocar botón inferior "🔄 Otra consulta" -> vuelve al teclado inicial
+      const step3 = await flowService.syncTelegramEventWithRoutes(555, '🔄 Otra consulta', 'Rosa');
+      expect(flowMock.clearSession).toHaveBeenCalledWith('555');
+      const botonesInicio = step3.replyMarkup.keyboard.flat().map((b: any) => b.text);
+      expect(botonesInicio).toContain('🚉 Estación Quilpué');
+      expect(botonesInicio).toContain('🏥 Hospital de Quilpué');
+    });
+
+    it('debe responder dolores físicos en el lugar (hombro/pierna/complicado con radiotaxis y sin 131/ambulancias), ConsultarBeneficios y CompararOpciones usando teclado inferior sin inline_keyboard', async () => {
+      mockedAxios.post.mockResolvedValue({ data: { ok: true } });
+      const { NlpService } = require('../nlp/nlp.service');
+      const { GeminiService } = require('../nlp/gemini.service');
+      const realNlp = new NlpService();
+      const realGemini = new GeminiService(undefined, realNlp);
+      (realGemini as any).apiKey = '';
+
+      const mockTaxis = {
+        getCentralesRadioTaxi: jest.fn().mockResolvedValue([
+          { nombre: 'Radio Taxi Mercurio', telefono: '+56 9 9226 6678', tarifa: 'Consultar con la central' },
+        ]),
+      };
+      const flowMock: any = {
+        generateComparativeSummary: jest.fn().mockResolvedValue({
+          destination: 'Hospital de Quilpué',
+          telegramResponse: {
+            text: '🧭 <b>OPCIONES DE TRANSPORTE A: HOSPITAL DE QUILPUÉ</b>',
+            parse_mode: 'HTML',
+            reply_markup: {
+              keyboard: [
+                [{ text: '🚌 Microbús' }, { text: '🚕 Colectivo' }],
+                [{ text: '🚖 Radio Taxi' }],
+              ],
+              resize_keyboard: true,
+            },
+          },
+        }),
+      };
+      const formatterMock: any = {
+        escapeHtml: jest.fn((t: string) => t),
+        formatRadioTaxisResponse: jest.fn().mockReturnValue({
+          text: '🚕 <b>Radio Taxi Mercurio</b> — +56 9 9226 6678',
+          parse_mode: 'HTML',
+        }),
+      };
+
+      const promptFlowService = new TelegramService(
+        { get: jest.fn().mockReturnValue(mockBotToken) } as any,
+        formatterMock,
+        realNlp,
+        undefined,
+        undefined,
+        mockTaxis as any,
+        undefined,
+        undefined,
+        flowMock,
+        realGemini,
+      );
+
+      // 1. Dolor físico en el lugar (hombro / pierna / complicado en el mall) -> radiotaxi sin 131 ni ambulancia
+      const dolor = await promptFlowService.syncTelegramEventWithRoutes(
+        777,
+        'Estoy en el mall con dolor de hombro y pierna, ¿qué servicio me sirve para ir al hospital?',
+        'Don Carlos',
+      );
+      expect(dolor.replyText.toLowerCase()).toContain('radiotaxi');
+      expect(dolor.replyText).toContain('Radio Taxi Mercurio');
+      expect(dolor.replyText).not.toContain('131');
+      expect(dolor.replyText.toLowerCase()).not.toContain('ambulancia');
+      expect(dolor.replyMarkup.inline_keyboard).toBeUndefined();
+
+      // 2. Consulta de beneficios adulto mayor
+      const ben = await promptFlowService.syncTelegramEventWithRoutes(
+        777,
+        '¿Qué beneficios tiene el adulto mayor para ir al Hospital CAE?',
+        'Don Carlos',
+      );
+      expect(ben.replyText).toContain('Beneficios Adulto Mayor');
+      expect(ben.replyText.toLowerCase()).toContain('tarifa rebajada');
+      expect(ben.replyMarkup.inline_keyboard).toBeUndefined();
+      expect(ben.replyMarkup.keyboard[0][0].text).toBe('🚌 Microbús');
+
+      // 3. Consulta comparativa con movilidad reducida (rodilla)
+      const comp = await promptFlowService.syncTelegramEventWithRoutes(
+        777,
+        '¿Qué me conviene más desde el centro? Es que tengo problemas en la rodilla.',
+        'Don Carlos',
+      );
+      expect(comp.replyText.toLowerCase()).toContain('radiotaxi');
+      expect(comp.replyText).toContain('OPCIONES DE TRANSPORTE');
+      expect(comp.replyMarkup.inline_keyboard).toBeUndefined();
+    });
+
+    it('debe entregar paraderos exclusivamente de Quilpué para Microbús (líneas directas Hospital), Colectivo y Radio Taxi llamando desde el mismo lugar', async () => {
+      mockedAxios.post.mockResolvedValue({ data: { ok: true } });
+      const savedLoc = { latitude: -33.045, longitude: -71.4428 };
+      const flowMock: any = {
+        getSessionDestination: jest.fn().mockReturnValue('Hospital de Quilpué'),
+        getSessionLocation: jest.fn().mockReturnValue(savedLoc),
+        setSessionMode: jest.fn(),
+        processSelection: jest.fn(),
+      };
+      const mockRutas = {
+        getRoutesForDestination: jest.fn().mockResolvedValue([
+          { linea: 'Línea 107', frecuencia: 'Cada ~16 min' },
+          { linea: 'Línea 111', frecuencia: 'Cada ~15 min' },
+          { linea: 'Línea 119', frecuencia: 'Cada ~11 min' },
+        ]),
+      };
+      const mockTaxis = {
+        getCentralesRadioTaxi: jest.fn().mockResolvedValue([
+          { nombre: 'Radio Taxi Mercurio', telefono: '+56992266678', telefonoFormateado: '+56 9 9226 6678', tarifaBaseEstimada: 'Consultar con la central' },
+        ]),
+      };
+      const mockHaversine = {
+        findClosestStops: jest.fn().mockResolvedValue([
+          {
+            parada: { nombre: 'Av. Los Carrera esq. Thompson', direccion: 'Quilpué', lineasAsociadas: 'Línea 119', comuna: 'Quilpué' },
+            distanciaMetros: 220,
+            radioAmpliado: false,
+            googleMapsDirectionsUrl: 'https://maps.google.com/?daddr=-33.048,-71.440',
+          },
+        ]),
+        findClosestStop: jest.fn().mockResolvedValue({
+          parada: { nombre: 'Av. Los Carrera esq. Thompson', direccion: 'Quilpué', comuna: 'Quilpué' },
+          distanciaMetros: 220,
+          googleMapsUrl: 'https://maps.google.com/?q=-33.048,-71.440',
+        }),
+      };
+      const fmtMock: any = {
+        escapeHtml: jest.fn((t: string) => t),
+        formatNearbyStopsResponse: jest.fn().mockReturnValue({
+          text: '📍 PARADEROS HACIA HOSPITAL: Av. Los Carrera esq. Thompson (Línea 119)',
+          parse_mode: 'HTML',
+        }),
+        formatRadioTaxiWithSafePoint: jest.fn().mockReturnValue({
+          text: '🚖 PUNTO SEGURO EN QUILPUÉ: Av. Los Carrera esq. Thompson + Radio Taxi Mercurio (llamar desde este mismo lugar)',
+          parse_mode: 'HTML',
+        }),
+        formatRadioTaxisResponse: jest.fn().mockReturnValue({
+          text: '🚖 Radio Taxi Mercurio',
+          parse_mode: 'HTML',
+        }),
+      };
+
+      const quilpueService = new TelegramService(
+        { get: jest.fn().mockReturnValue(mockBotToken) } as any,
+        fmtMock,
+        undefined,
+        mockRutas as any,
+        undefined,
+        mockTaxis as any,
+        undefined,
+        mockHaversine as any,
+        flowMock,
+      );
+
+      // 1. Microbús -> solo comuna Quilpué y líneas directas Hospital (107, 111, 119)
+      const resMicro = await quilpueService.syncTelegramEventWithRoutes(888, '🚌 Microbús', 'Rosa');
+      expect(mockHaversine.findClosestStops).toHaveBeenCalledWith(
+        savedLoc.latitude,
+        savedLoc.longitude,
+        expect.objectContaining({
+          comuna: 'Quilpué',
+          lineasPermitidas: ['Línea 107', 'Línea 111', 'Línea 119'],
+        }),
+      );
+      expect(resMicro.replyText).toContain('Línea 119');
+
+      // 2. Colectivo -> 3 colectivos de Quilpué + paradero más cercano en Quilpué para llamar desde el mismo lugar
+      const resCol = await quilpueService.syncTelegramEventWithRoutes(888, '🚕 Colectivo', 'Rosa');
+      expect(resCol.replyText).toContain('100 Centenario');
+      expect(resCol.replyText).toContain('Nuevo Milenio');
+      expect(resCol.replyText).toContain('Marga Marga');
+      expect(resCol.replyText).toContain('Av. Los Carrera esq. Thompson');
+      expect(resCol.replyText).toContain('desde el mismo lugar');
+      expect(mockHaversine.findClosestStop).toHaveBeenCalledWith(
+        savedLoc.latitude,
+        savedLoc.longitude,
+        expect.objectContaining({ comuna: 'Quilpué' }),
+      );
+
+      // 3. Radio Taxi -> centrales verificadas + punto más cercano en Quilpué
+      const resTaxi = await quilpueService.syncTelegramEventWithRoutes(888, '🚖 Radio Taxi', 'Rosa');
+      expect(resTaxi.replyText).toContain('Radio Taxi Mercurio');
+      expect(resTaxi.replyText).toContain('Av. Los Carrera esq. Thompson');
+    });
+
+    it('debe activar el plan de emergencia precalculado (Estación, Plaza, Mall, Municipalidad, El Belloto) si Supabase/Haversine falla al compartir GPS', async () => {
+      mockedAxios.post.mockResolvedValue({ data: { ok: true } });
+      const { TelegramFormatterService } = require('../formatter/telegram-formatter.service');
+      const realFormatter = new TelegramFormatterService();
+
+      const failingHaversine = {
+        validateCoordinates: jest.fn().mockReturnValue(true),
+        calculateDistance: jest.fn().mockReturnValue(1200),
+        findClosestStops: jest.fn().mockRejectedValue(new Error('Supabase timeout')),
+        findClosestStop: jest.fn().mockRejectedValue(new Error('Supabase timeout')),
+      };
+      const failingRutas = {
+        getRoutesForDestination: jest.fn().mockRejectedValue(new Error('Supabase timeout')),
+      };
+      const flowMock: any = {
+        setSessionLocation: jest.fn(),
+        setSessionDestination: jest.fn(),
+        getSessionDestination: jest.fn().mockReturnValue('Hospital de Quilpué'),
+        getSessionMode: jest.fn().mockReturnValue(null),
+      };
+
+      const emergencyService = new TelegramService(
+        { get: jest.fn().mockReturnValue(mockBotToken) } as any,
+        realFormatter,
+        undefined,
+        failingRutas as any,
+        undefined,
+        undefined,
+        undefined,
+        failingHaversine as any,
+        flowMock,
+      );
+
+      const casos = [
+        {
+          hito: 'Estación Quilpué',
+          lat: -33.045,
+          lng: -71.4428,
+          paradaEsperada: 'Av. Los Carrera esq. Cumming',
+          bajadaEsperada: 'San Martín esq. Samuel Valencia (PR-Q-070)',
+        },
+        {
+          hito: 'Mall de Quilpué',
+          lat: -33.0468,
+          lng: -71.4455,
+          paradaEsperada: 'Av. Los Carrera esq. Arturo Prat',
+          bajadaEsperada: 'San Martín esq. Samuel Valencia (PR-Q-070)',
+        },
+        {
+          hito: 'Municipalidad de Quilpué',
+          lat: -33.0472,
+          lng: -71.4443,
+          paradaEsperada: 'Aníbal Pinto esq. Av. Los Carrera',
+          bajadaEsperada: 'San Martín esq. Samuel Valencia (PR-Q-070)',
+        },
+        {
+          hito: 'El Belloto (Quilpué)',
+          lat: -33.0578,
+          lng: -71.409,
+          paradaEsperada: 'Tierras Rojas esq. El Alba',
+          bajadaEsperada: 'San Martín esq. Buenos Aires (PR-Q-054)',
+        },
+      ];
+
+      for (const caso of casos) {
+        mockedAxios.post.mockClear();
+        const res = await emergencyService.handleIncomingUpdate({
+          update_id: 99900,
+          message: {
+            message_id: 500,
+            date: 1710000200,
+            chat: { id: 777111, type: 'private' },
+            from: { id: 777111, is_bot: false, first_name: 'Elena' },
+            location: { latitude: caso.lat, longitude: caso.lng },
+          },
+        });
+        expect(res.processed).toBe(true);
+        expect(res.sent).toBe(true);
+
+        const payload = mockedAxios.post.mock.calls.at(-1)?.[1] as any;
+        expect(payload.text).toContain(caso.hito);
+        expect(payload.text).toContain(caso.paradaEsperada);
+        expect(payload.text).toContain(caso.bajadaEsperada);
+        const botones = (payload.reply_markup?.keyboard || []).flat().map((b: any) => b.text);
+        expect(botones).toEqual(
+          expect.arrayContaining(['🚌 Microbús', '🚕 Colectivo', '🚖 Radio Taxi']),
+        );
+      }
+    });
+
+    it('debe usar los botones de ubicación predefinida (Estación, Plaza, Mall, Muni, El Belloto) como GPS hacia Hospital CAE y ocultar Compartir ubicación', async () => {
+      mockedAxios.post.mockResolvedValue({ data: { ok: true } });
+      const { TelegramFormatterService } = require('../formatter/telegram-formatter.service');
+      const realFormatter = new TelegramFormatterService();
+
+      let savedLoc: { latitude: number; longitude: number } | null = null;
+      let savedDest: string | null = null;
+      const flowMock: any = {
+        setSessionDestination: jest.fn((_uid: string, d: string) => { savedDest = d; }),
+        setSessionLocation: jest.fn((_uid: string, latitude: number, longitude: number) => {
+          savedLoc = { latitude, longitude };
+        }),
+        setSessionOrigin: jest.fn(),
+        setSessionMode: jest.fn(),
+        getSessionDestination: jest.fn(() => savedDest),
+        getSessionLocation: jest.fn(() => savedLoc),
+      };
+
+      const predefService = new TelegramService(
+        { get: jest.fn().mockReturnValue(mockBotToken) } as any,
+        realFormatter,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        flowMock,
+      );
+
+      // 1. Tocar "🏬 Mall de Quilpué" -> entrega paraderos hacia Hospital CAE, guarda ubicación y oculta "Compartir mi ubicación"
+      const resMall = await predefService.syncTelegramEventWithRoutes(901, '🏬 Mall de Quilpué', 'Juan');
+      expect(resMall.intent).toBe('UbicacionPredefinida');
+      expect(resMall.replyText).toContain('Mall de Quilpué');
+      expect(resMall.replyText).toContain('Av. Los Carrera esq. Arturo Prat');
+      expect(resMall.replyText).toContain('San Martín esq. Samuel Valencia (PR-Q-070)');
+      const botonesTrasMall = (resMall.replyMarkup?.keyboard || []).flat().map((b: any) => b.text);
+      expect(botonesTrasMall).toEqual(
+        expect.arrayContaining(['🚌 Microbús', '🚕 Colectivo', '🚖 Radio Taxi', '🔄 Otra consulta', '✅ Finalizar']),
+      );
+      expect(botonesTrasMall).not.toContain('📍 Compartir mi ubicación');
+      expect(savedLoc).toEqual({ latitude: -33.0468, longitude: -71.4455 });
+
+      // 2. Tocar "📍 El Belloto" -> entrega Tierras Rojas (107 y 119) con bajada en PR-Q-054
+      const resBelloto = await predefService.syncTelegramEventWithRoutes(901, '📍 El Belloto', 'Juan');
+      expect(resBelloto.replyText).toContain('Tierras Rojas esq. El Alba');
+      expect(resBelloto.replyText).toContain('Línea 107');
+      expect(resBelloto.replyText).toContain('San Martín esq. Buenos Aires (PR-Q-054)');
     });
   });
 });

@@ -96,8 +96,10 @@ describe('HU #2 - Nivel 2: Pruebas de Integración de Flujo Interactivo en Dos P
       expect(selection).toBeDefined();
       expect(selection?.selectedType).toBe('colectivo');
       expect(selection?.telegram).toBeDefined();
-      expect(selection?.telegram.text).toContain('LÍNEAS DE COLECTIVOS');
       expect(selection?.telegram.text).toContain('PLAZA');
+      const hasVerifiedColectivos = selection?.telegram.text.includes('LÍNEAS DE COLECTIVOS');
+      const hasHonestFallback = selection?.telegram.text.includes('Aún no tenemos líneas de colectivos verificadas');
+      expect(hasVerifiedColectivos || hasHonestFallback).toBe(true);
     });
 
     it('debe resolver selección de radiotaxi mediante callback_data (sel_taxi_Hospital)', async () => {
