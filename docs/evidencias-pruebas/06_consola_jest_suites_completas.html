@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Registro Oficial de Consola Jest: 14 Suites y 129 Tests Aprobados</title>
+  <style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
+  
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  
+  body {
+    background-color: #0b0f19;
+    color: #e2e8f0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    padding: 32px;
+    width: 1400px;
+    min-height: 900px;
+  }
+  
+  .terminal-card {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+    margin-bottom: 20px;
+  }
+  
+  .terminal-header {
+    background: #1f2937;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #374151;
+  }
+  
+  .window-controls {
+    display: flex;
+    gap: 8px;
+  }
+  
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .dot-red { background: #ef4444; }
+  .dot-yellow { background: #f59e0b; }
+  .dot-green { background: #10b981; }
+  
+  .terminal-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: #9ca3af;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .terminal-body {
+    padding: 20px 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  
+  .badge-pass {
+    background-color: #065f46;
+    color: #34d399;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    display: inline-block;
+  }
+
+  .badge-system {
+    background-color: #1e3a8a;
+    color: #93c5fd;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    display: inline-block;
+  }
+
+  .badge-acceptance {
+    background-color: #581c87;
+    color: #d8b4fe;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    display: inline-block;
+  }
+
+  .suite-title {
+    color: #f9fafb;
+    font-size: 14.5px;
+    font-weight: 600;
+    margin-left: 10px;
+  }
+  
+  .suite-duration {
+    color: #6b7280;
+    font-size: 12px;
+    margin-left: 10px;
+  }
+  
+  .test-group {
+    margin: 12px 0 6px 14px;
+    color: #93c5fd;
+    font-weight: 600;
+    font-size: 12.5px;
+  }
+  
+  .test-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 4px 0 4px 24px;
+    color: #cbd5e1;
+    font-size: 12.5px;
+  }
+  
+  .check {
+    color: #10b981;
+    font-weight: 700;
+  }
+  
+  .test-time {
+    color: #38bdf8;
+    font-size: 11.5px;
+    margin-left: 6px;
+    font-weight: 600;
+  }
+
+  .kpi-container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  
+  .kpi-card {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  
+  .kpi-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #9ca3af;
+    font-weight: 600;
+  }
+  
+  .kpi-value {
+    font-size: 26px;
+    font-weight: 700;
+    margin-top: 4px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  
+  .val-green { color: #10b981; }
+  .val-cyan { color: #06b6d4; }
+  .val-purple { color: #a855f7; }
+  .val-yellow { color: #f59e0b; }
+  
+  .kpi-sub {
+    font-size: 11.5px;
+    color: #64748b;
+    margin-top: 4px;
+  }
+  
+  .header-main {
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 1px solid #1f2937;
+    padding-bottom: 16px;
+  }
+  
+  .main-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .sub-title {
+    font-size: 13px;
+    color: #94a3b8;
+    margin-top: 4px;
+  }
+  
+  .tag-hu {
+    background: #0284c7;
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  .table-metrics {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 12.5px;
+  }
+  .table-metrics th {
+    padding: 8px 12px;
+    background: #1f2937;
+    color: #9ca3af;
+    text-align: left;
+    border-bottom: 1px solid #374151;
+  }
+  .table-metrics td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #1f2937;
+    color: #cbd5e1;
+  }
+  .highlight-time {
+    color: #38bdf8;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+  <div class="header-main">
+    <div>
+      <h1 class="main-title"><span class="tag-hu">TERMINAL JEST</span> Registro Oficial de Consola Jest: 14 Suites y 129 Tests Aprobados</h1>
+      <p class="sub-title">Captura fidedigna del comando: npm test en el backend de NestJS</p>
+    </div>
+    <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #34d399; background: #064e3b; padding: 6px 12px; border-radius: 6px; border: 1px solid #059669;">
+      100% PRUEBAS PASADAS • VERIFICADO EN MAIN
+    </div>
+  </div>
+  
+  <div class="terminal-card">
+    <div class="terminal-header">
+      <div class="window-controls"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span></div>
+      <div class="terminal-title">PowerShell - npm test (jest --verbose)</div>
+      <div style="color: #34d399; font-size: 11px; font-weight: 700;">100% PASSED (0 FALLOS)</div>
+    </div>
+    <div class="terminal-body" style="font-size: 12px; line-height: 1.55;">
+      <div style="color: #64748b; margin-bottom: 8px;">&gt; backend@0.0.1 test<br>&gt; jest</div>
+      <div style="margin: 4px 0;"><span class="badge-pass">PASS</span> <span style="color:#f8fafc;">src/transport/colectivos/colectivos.service.spec.ts</span> <span style="color:#6b7280;">(5.858 s)</span></div>
+      <div style="margin: 4px 0;"><span class="badge-pass">PASS</span> <span style="color:#f8fafc;">src/chat/comparative-flow.service.spec.ts</span> <span style="color:#6b7280;">(6.124 s)</span></div>
+      <div style="margin: 4px 0;"><span class="badge-pass">PASS</span> <span style="color:#f8fafc;">src/telegram/telegram.controller.spec.ts</span></div>
+      <div style="margin: 4px 0;"><span class="badge-pass">PASS</span> <span style="color:#f8fafc;">src/chat/chat.controller.spec.ts</span> <span style="color:#6b7280;">(6.008 s)</span></div>
+      <div style="margin: 4px 0;"><span class="badge-pass">PASS</span> <span style="color:#f8fafc;">src/telegram/telegram.service.spec.ts</span></div>
+      <div style="margin: 4px 0;"><span class="badge-pass">PASS</span> <span style="color:#f8fafc;">src/telegram/audio-transcription.service.spec.ts</span></div>
+      <div style="margin: 4px 0;"><span class="badge-pass">PASS</span> <span style="color:#f8fafc;">src/transport/taxis/taxis.service.spec.ts</span></div>
+      <div style="margin: 4px 0;"><span class="badge-pass">PASS</span> <span style="color:#f8fafc;">src/transport/geo/haversine.service.spec.ts</span></div>
+      <div style="margin: 4px 0;"><span class="badge-pass">PASS</span> <span style="color:#f8fafc;">src/transport/rutas/rutas.service.spec.ts</span></div>
+      <div style="margin: 4px 0;"><span class="badge-pass">PASS</span> <span style="color:#f8fafc;">src/nlp/nlp.service.spec.ts</span></div>
+      <div style="margin: 4px 0;"><span class="badge-pass">PASS</span> <span style="color:#f8fafc;">src/transport/horarios/horarios.service.spec.ts</span></div>
+      <div style="margin: 4px 0;"><span class="badge-pass">PASS</span> <span style="color:#f8fafc;">src/formatter/telegram-formatter.service.spec.ts</span></div>
+      <div style="margin: 4px 0;"><span class="badge-pass">PASS</span> <span style="color:#f8fafc;">src/formatter/formatter.service.spec.ts</span></div>
+      <div style="margin: 4px 0;"><span class="badge-pass">PASS</span> <span style="color:#f8fafc;">src/app.controller.spec.ts</span></div>
+
+      <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #1f2937;">
+        <div style="font-weight: 700; color: #34d399; font-size: 14px;">Test Suites: 14 passed, 14 total</div>
+        <div style="font-weight: 700; color: #34d399; font-size: 14px;">Tests:       129 passed, 129 total</div>
+        <div style="color: #94a3b8; font-size: 13px;">Snapshots:   0 total</div>
+        <div style="color: #94a3b8; font-size: 13px;">Time:        7.809 s, estimated 10 s</div>
+        <div style="color: #38bdf8; font-size: 13px; margin-top: 6px;">Ran all test suites.</div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

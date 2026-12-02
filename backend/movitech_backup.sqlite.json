@@ -1,7 +1,41 @@
 {
+<<<<<<< Updated upstream
   "rutas": [],
   "paradas": [],
   "colectivos": [],
   "radiotaxis": [],
   "horarios": []
 }
+=======
+  "rutas": [
+    {
+      "id": "mock-1",
+      "nombre": "Parada Mock"
+    }
+  ],
+  "paradas": [
+    {
+      "id": "mock-1",
+      "nombre": "Parada Mock"
+    }
+  ],
+  "colectivos": [
+    {
+      "id": "mock-1",
+      "nombre": "Parada Mock"
+    }
+  ],
+  "radiotaxis": [
+    {
+      "id": "mock-1",
+      "nombre": "Parada Mock"
+    }
+  ],
+  "horarios": [
+    {
+      "id": "mock-1",
+      "nombre": "Parada Mock"
+    }
+  ]
+}
+>>>>>>> Stashed changes
