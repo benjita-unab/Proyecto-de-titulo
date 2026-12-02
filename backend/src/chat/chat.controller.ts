@@ -1,6 +1,6 @@
 import { Controller, Post, Body, Optional, BadRequestException } from '@nestjs/common';
 import { NlpService } from '../nlp/nlp.service';
-import { GeminiService } from '../nlp/gemini.service';
+import { GeminiService, LISTA_BLANCA_DESTINOS_MARGA_MARGA } from '../nlp/gemini.service';
 import { RutasService } from '../transport/rutas/rutas.service';
 import { HorariosService } from '../transport/horarios/horarios.service';
 import { TaxisService } from '../transport/taxis/taxis.service';
@@ -21,7 +21,7 @@ export class ChatController {
     @Optional() private readonly haversineService?: HaversineService,
     @Optional() private readonly geminiService?: GeminiService,
     @Optional() private readonly mqttService?: MqttService,
-  ) {}
+  ) { }
 
   @Post()
   async handleChat(
@@ -79,6 +79,48 @@ export class ChatController {
 
     const { intent, destination } = queryResult;
 
+    if (intent === 'ConsultarBeneficios') {
+      const textoBeneficios =
+        aiRes?.respuestaModelada ||
+        'Como adulto mayor, usted accede a tarifa rebajada en los microbuses regulados presentando su cédula de identidad al subir. En colectivo rige pasaje estándar y en radiotaxi la tarifa se consulta con la central.';
+      return sendReply({
+        text: `🪪 ${textoBeneficios}`,
+        category: 'beneficios',
+      });
+    }
+
+    if (intent === 'CompararOpciones') {
+      const targetDest = destination || 'Hospital de Quilpué';
+      const hints =
+        typeof this.nlpService.extractContextHints === 'function'
+          ? this.nlpService.extractContextHints(text)
+          : null;
+      const intro =
+        aiRes?.respuestaModelada ||
+        'Para llegar al Hospital CAE de Quilpué, el microbús es la alternativa más económica (con tarifa rebajada adulto mayor), el colectivo suele hacer menos detenciones y el radiotaxi va directo a la puerta en San Martín 1270.';
+      const taxis = hints?.mencionaMovilidadReducida
+        ? await this.taxisService.getCentralesRadioTaxi('Quilpué')
+        : [];
+      if (this.comparativeFlowService) {
+        const comparativeResult = await this.comparativeFlowService.generateComparativeSummary(
+          currentUserId,
+          targetDest,
+        );
+        const webRes: any = comparativeResult.webResponse;
+        webRes.text = `💬 ${intro}\n\n` + webRes.text;
+        if (taxis.length > 0) {
+          webRes.showRadioTaxis = true;
+          webRes.taxis = taxis;
+        }
+        return sendReply(webRes);
+      }
+      return sendReply({
+        text: `💬 ${intro}`,
+        category: 'comparativo',
+        ...(taxis.length > 0 ? { showRadioTaxis: true, taxis } : {}),
+      });
+    }
+
     if (intent === 'Saludo') {
       return sendReply({
         text:
@@ -134,9 +176,48 @@ export class ChatController {
         return sendReply(webRes);
       }
 
+      const destNorm = destination
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+      const matchedKnown = LISTA_BLANCA_DESTINOS_MARGA_MARGA.find((known) => {
+        const knownNorm = known
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
+        return knownNorm.includes(destNorm) || destNorm.includes(knownNorm);
+      });
+
       const routes = await this.rutasService.getRoutesForDestination(destination);
-      const routeRes = this.formatterService.formatRouteResponse(destination, routes);
-      if (aiRes?.respuestaModelada) {
+      if (routes.length === 0) {
+        const isKnownDestination =
+          Boolean(matchedKnown) ||
+          ['hospital', 'plaza', 'estacion', 'belloto', 'pinos', 'quilpue', 'villa alemana'].some((kw) =>
+            destNorm.includes(kw),
+          );
+
+        if (isKnownDestination) {
+          const displayDestination = matchedKnown || destination;
+          const mapsDest = encodeURIComponent(`${displayDestination} Quilpue`);
+          return sendReply({
+            text:
+              `Aún no tenemos recorridos de microbuses con fuente verificada cargados para llegar a ${displayDestination}.\n\n` +
+              `🗺️ Puedes consultar el destino en Google Maps aquí:\nhttps://maps.google.com/?q=${mapsDest}`,
+            options: [],
+          });
+        }
+      }
+
+      const matchedFullName = LISTA_BLANCA_DESTINOS_MARGA_MARGA.find((known) => {
+        const knownNorm = known
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
+        return destNorm.includes(knownNorm);
+      });
+      const displayDestination = matchedFullName || destination;
+      const routeRes = this.formatterService.formatRouteResponse(displayDestination, routes);
+      if (aiRes?.respuestaModelada && routes.length > 0) {
         routeRes.text = `💬 ${aiRes.respuestaModelada}\n\n` + routeRes.text;
       }
       return sendReply(routeRes);

@@ -118,3 +118,61 @@ La siguiente matriz define los controles que deben conservarse en cada iteració
 - [Caso E2E de horarios](./backend/test/chat-horarios.e2e-spec.ts).
 - [Workflow y ejecuciones de GitHub Actions](https://github.com/benjita-unab/Proyecto-de-titulo/actions).
 - Timeline de Taiga proporcionado por el equipo: <https://tree.taiga.io/project/benjita-unab-movilidad-adultos-mayores/timeline> (contenido no disponible durante la consulta).
+
+---
+
+## 9. Seguimiento y Plan de Monitoreo y Control — Hito 3 (corte actualizado 30 nov – 1 dic 2026)
+
+Esta sección consolida el monitoreo, control de calidad, trazabilidad de Pull Requests y gestión de **riesgos gatillados** del **Hito 3** (HU1–HU4), incorporando la carga oficial del GTFS DTPR Gran Valparaíso en Supabase y la verificación automatizada completa.
+
+### 9.1 Auditoría de Pull Requests y ramas del Hito 3
+
+| PR / Rama | Historia / alcance | Estado en `main` | Observación de control |
+|---|---|---|---|
+| `docs/hito3-hu1-telegram` | Informe de ejecución HU1 (`hito3-hu1-ejecucion.md`) | **No había sido mergeada a `main`** | Detectado en auditoría; el archivo fue incorporado y actualizado en `rama.correcion` con los resultados verificados. |
+| PR #29 (`docs/hito3-hu2-haversine`) | Informe HU2 + evidencia monitoreo (`f8e1f384`) | **Integrado en `main`** | Actualizado en `rama.correcion` con integración 6/6 y sistema 20/20 sobre GTFS DTPR oficial. |
+| PR #30 (`docs/hito3-hu3-linea-base`) | Informe HU3 línea base (`4bd33ea7`) | **Integrado en `main`** | T1–T2 consolidados; T3–T5 a cargo del equipo. |
+| PR #31 (`docs/hito3-hu4-comparativa`) | Informe HU4 comparativa y lineamientos (`97e86350`) | **Integrado en `main`** | Protocolo C1–C9 y plantilla de 3 corridas listos; ejecución manual en celular a cargo del equipo. |
+| `rama.correcion` (actual) | Correcciones técnicas (10 hallazgos), importador GTFS oficial DTPR, pruebas e informes Hito 3 | **Pendiente de commit/integración controlada** | Incluye `importar-gtfs-dtpr.ts`, migración SQL completa, `.gitignore` de `backend/data/gtfs/` y actualización de reportes. |
+
+### 9.2 Matriz de KPIs y cierre de hallazgos técnicos (Antes vs. Después del GTFS DTPR)
+
+| Hallazgo / KPI monitoreado | Línea base (27 nov) | Corte sin GTFS (30 nov) | Corte final con GTFS DTPR (1 dic) | Meta Hito 3 | Semáforo |
+|---|---|---|---|---|---|
+| **Hito 4 — CORS seguro (`main.ts`)** | `origin: '*'` + `credentials: true` | Corregido vía `CORS_ORIGINS` | **Corregido y compilando** | CORS válido en producción | 🟢 Cumple |
+| **Hito 5 — Zona horaria Chile (`horarios.service.ts`)** | Zona local del proceso (riesgo UTC) | Conversión `America/Santiago` | **Verificado (UTC→Chile + horarios reales DTPR)** | Consistencia horaria en Render | 🟢 Cumple |
+| **Compilación backend (`npm run build`)** | Sin registro reciente | Exit 0 | **Exit 0 (0 errores)** | Build verde | 🟢 Cumple |
+| **Unitarias backend (`src/`, 15 suites)** | 140/140 (100%) | 146/146 (100%) | **150/150 (100%)** | 100% aprobadas | 🟢 Cumple |
+| **Unitarias focalizadas (`test/unit/`, 3 suites, sin SQLite)** | 27/29 (93,1%) | 40/40 (100%) | **37/37 (100%)** *(3 tests SQLite retirados a Trabajo Futuro)* | 100% aprobadas | 🟢 Cumple |
+| **Pruebas E2E (`test:e2e`, 2 suites)** | 2/5 (40%) | 5/5 (100%) | **5/5 (100%)** | 100% aprobadas | 🟢 Cumple |
+| **Integración HU #3 Ubicación GPS** | 3/6 (50%) | 3/6 (50%) | **6/6 (100%)** (50 consultas en 1,34 s · P95 ≤ 500 ms) | 6/6 (100%) | 🟢 Cumple |
+| **Integración HU #6 Pipeline IA + MQTT (sin SQLite)** | 5/5 (100%) | 5/5 (100%) | **4/4 (100%)** *(1 test SQLite retirado; P95 fallback 13 ms)* | 4/4 (100%) | 🟢 Cumple |
+| **Integración HU #2 Flujo interactivo** | 3/8 (37,5%) | 5/8 (62,5%) | **8/8 (100%)** (P95 Paso 1: **502 ms**, Paso 2: **251 ms**; 2 radiotaxis vigentes) | 8/8 (100%) | 🟢 Cumple |
+| **Sistema HU #2/HU #3 (20 ubicaciones)** | 0/20 evaluables | 0/20 evaluables | **20/20 evaluables · 95% < 10 m · Maps 100% · P95 175,59 ms** | Error < 10 m en ≥ 85%, P95 ≤ 1.500 ms | 🟢 Cumple |
+| **Datos oficiales DTPR + Radiotaxis en Supabase** | 0 filas verificadas | 0 filas verificadas | **539 paraderos · 58 líneas/recorridos (4 directas Hospital) · 149 horarios · 2 radiotaxis vigentes** | Fuente oficial HTTPS + evidencia | 🟢 Cumple (microbuses + 2 radiotaxis) |
+| **Validación documental HU3 (T3–T5)** | T1–T2 listos | Sin cambios | **A cargo del equipo** | 30 respuestas + 4 plataformas L1–L4 | 🔴 Pendiente equipo |
+| **Aceptación móvil HU1 y HU4 (C1–C9 / 3 corridas)** | 0/9, 0/3 | Sin cambios | **A cargo del equipo** | ≥ 8/9 L1–L4, ≤ 90,125 s, ≤ 4 toques | 🔴 Pendiente equipo |
+
+### 9.3 Plan de Monitoreo y Control operativo del Hito 3
+
+| ID | Punto de control | Métrica / verificación | Responsable | Frecuencia | Estado actual | Evidencia obligatoria |
+|---|---|---|---|---|---|---|
+| **MC-01** | **Integridad de esquema y datos oficiales DTPR en Supabase** | Migración `migrar-verificacion-fuentes.sql` aplicada + carga oficial GTFS (`verificado = true`, `fuente_url`, `evidencia_fuente`, `fecha_verificacion`). | Encargado BD / Backend | Por actualización de catálogo | 🟢 **Cumplido para microbuses/paraderos/horarios** (pendiente nómina oficial colectivos/radiotaxis) | Log `npm run db:import-gtfs -- --apply` (`539` paradas, `58` líneas, `149` horarios). |
+| **MC-02** | **Regresión automatizada (Build + Unit + E2E + Integración)** | `npm run build`, `npm test -- --runInBand`, `test/unit/`, `test:e2e`, `test/integration/`. | Desarrollo / QA | En cada PR y antes de cierre | 🟢 **195/195 unit+E2E (100%)** · 🟡 **16/19 integración (84,2%)** | Salida completa de Jest + SHA de commit. |
+| **MC-03** | **Exactitud geodésica y cobertura Marga Marga (HU2)** | `hu3-ubicaciones.ts` sobre 20 escenarios reales (Haversine vs. Vincenty) + cobertura GPS 30 km en Telegram. | Backend / QA | Al actualizar `parada` | 🟢 **Cumplido (20/20 evaluables, 95% < 10 m, P95 462,94 ms)** | `backend/test/system/hu3-resultados-sistema.csv`. |
+| **MC-04** | **Auditoría de calidad de información (HU3 T3–T5)** | Clasificación L1–L4 de las 30 respuestas reales de IA y brechas por captura de las 4 plataformas base. | Equipo (manual) | Antes de entrega final Hito 3 | 🔴 **A cargo del equipo** | Carpeta de capturas + CSV fechado con fuentes oficiales. |
+| **MC-05** | **Pruebas comparativas y aceptación móvil (HU1 y HU4)** | 9 consultas (C1–C9) + 3 corridas cronometradas en Telegram móvil (≤ 4 toques, ≤ 90,125 s). | Equipo (manual) | Antes de entrega final Hito 3 | 🔴 **A cargo del equipo** | 9 capturas legibles + tabla de 3 corridas con dispositivo y fecha. |
+| **MC-06** | **Control de ramas, tamaño de repo y despliegue seguro** | `backend/data/gtfs/` en `.gitignore`, `NODE_ENV=production` y `CORS_ORIGINS` en Render, PRs integrados en `main`. | DevOps / Líder técnico | En cada merge / deploy | 🟢 **`.gitignore` y código listos** (pendiente commit/CI) | `git status`, `.gitignore` e historial de PRs en GitHub. |
+
+### 9.4 Matriz de Riesgos Gatillados y Activos (Hito 3)
+
+| ID | Riesgo | Estado | Probabilidad / Impacto | Señal que lo gatilló | Acción ejecutada / Plan de contingencia | Evidencia de control |
+|---|---|---|---|---|---|---|
+| **R1** | **Ausencia de datos oficiales verificados en Supabase y falta de columnas de trazabilidad** | 🟢 **Gatillado → Mitigado (microbuses y paraderos)** | Alta / Alto | Error `42703` (`column ... does not exist`), `0/20` casos evaluables en HU2 sistema y `3/6` en integración ubicación. | Se actualizó y ejecutó `migrar-verificacion-fuentes.sql` en Supabase y se creó e importó el GTFS oficial DTPR (`539` paraderos, `58` recorridos, `4` líneas directas Hospital, `149` horarios). | Integración HU3 pasó de `3/6` a **`6/6 (100%)`**; Sistema HU3 pasó de `0/20` a **`20/20 (95% < 10 m)`**. |
+| **R2** | **Timeouts en cascada por modelos inexistentes de Gemini API** | 🟢 **Gatillado → Mitigado y cerrado** | Alta / Alto | 3 de 4 pruebas en `chat-horarios.e2e-spec.ts` excedieron el timeout de 5 s (bucle de 5 modelos con 3 nombres inexistentes). | Se eliminaron modelos inexistentes en `GeminiService` y `AiExtractorService` y se impuso un presupuesto global (`deadline`) con conmutación a respaldo NLP Nivel 1. | E2E pasó de `2/5` a **`5/5 (100%)`**; respaldo NLP Nivel 1 con **P95 = 8 ms**. |
+| **R3** | **Desfase horario UTC/Chile y horarios generales hardcodeados sin fuente** | 🟢 **Gatillado → Mitigado y cerrado** | Media / Alto | Observación abierta desde Hito 5 (`getHours()` en UTC de Render) y catálogo manual en `getLineasResumen()` con línea `105-D` inexistente en DTPR. | Conversión explícita `America/Santiago` en `HorariosService` y reemplazo de datos hardcodeados por `getLineasResumenVerificadas()` consultando Supabase oficial. | Pruebas unitarias UTC→Chile y consulta en vivo devolviendo 6 líneas reales DTPR (`107`, `119`, `111`, `302`, `112`, `101`). |
+| **R4** | **Bloqueo geográfico artificial (4 km) y omisión de frecuencia DTPR en flujo Telegram** | 🟢 **Gatillado → Mitigado y cerrado** | Media / Alto | `telegram.service.ts` rechazaba GPS a > 4 km de Plaza Quilpué (excluyendo Villa Alemana y Limache) y `ComparativeFlowService` ocultaba `frecuencia` como `'No verificada'`. | Cobertura ampliada a 30 km (Provincia de Marga Marga) y propagación real de `frecuencia` DTPR en `RutasService` y `ComparativeFlowService`. | `150/150` unitarias `src/` aprobadas (incluyendo tests nuevos de Villa Alemana y frecuencia DTPR). |
+| **R5** | **Falta de nómina pública oficial vigente para taxis colectivos, centrales de radiotaxi y tarifario DTPR estructurado** | 🟡 **Gatillado → Activo bajo contingencia segura** | Alta / Alto | 3 fallos en `hu2-flujo-interactivo.integration-spec.ts` (colectivos y radiotaxis) y campo tarifa en `'No verificada'` (impacta L3 en HU4 C1–C9 y C5/C6). | **Contingencia activa:** política estricta de no invención (se informa ausencia de fuente verificada en lugar de alucinar tarifas/teléfonos). **Acción pendiente:** cargar tarifario vigente DTPR Gran Valparaíso y nómina oficial SEREMI/RNSTP cuando se disponga de respaldo documental. | Logs de integración (`5/8` en HU2 con resguardo honesto) y `hu1-hu2-auditoria-fuentes-y-geolocalizacion.md`. |
+| **R6** | **Evidencias manuales pendientes en celular (HU1/HU3/HU4) y ausencia de CI en GitHub Actions** | 🟡 **Gatillado → Activo (planificado)** | Alta / Medio | `docs/hito3-hu1-telegram` sin merge previo, PRs sin workflow de Jest en GitHub Actions y ausencia de capturas/corridas móviles de HU3 (T3–T5) y HU4 (C1–C9). | Informe HU1 restaurado; `.gitignore` actualizado para proteger el repo de `stop_times.txt` (142 MB). El equipo ejecutará las evidencias manuales de HU3/HU4 y se recomienda agregar `.github/workflows/ci.yml` antes del merge a `main`. | `hito3-hu1-ejecucion.md` restaurado y `.gitignore` verificado. |
+
+

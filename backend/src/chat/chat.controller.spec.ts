@@ -66,6 +66,16 @@ describe('ChatController', () => {
       expect(response.options.length).toBe(0);
     });
 
+    it('should inform honestly without contradicting when a known destination has no verified routes loaded', async () => {
+      jest.spyOn(rutasService, 'getRoutesForDestination').mockResolvedValue([]);
+
+      const response = await controller.handleChat('¿Cómo llego al Hospital de Quilpué?');
+      expect(response.text).toContain('fuente verificada');
+      expect(response.text).toContain('https://maps.google.com/?q=');
+      expect(response.text).not.toContain('Disculpa, no alcancé a entender');
+      expect(response.options).toEqual([]);
+    });
+
     it('should return schedule information and showHorarios flag when asking for horarios', async () => {
       const response = await controller.handleChat('¿Cuáles son los horarios de los buses?', '2026-09-09T14:30:00');
       expect(response.showHorarios).toBe(true);

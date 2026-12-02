@@ -27,21 +27,26 @@ describe('HU #2 - Nivel 1: Pruebas Unitarias de ComparativeFlowService y Formate
     service = module.get<ComparativeFlowService>(ComparativeFlowService);
     formatterService = module.get<FormatterService>(FormatterService);
     telegramFormatter = module.get<TelegramFormatterService>(TelegramFormatterService);
+
+    // Aislar pruebas unitarias de llamadas de red hacia Supabase
+    (service as any).colectivosService.supabase = null;
+    (service as any).rutasService.supabase = null;
+    (service as any).taxisService.supabase = null;
   });
 
   describe('1. Estructura Comparativa de 3 Modalidades (Micro, Colectivo, Radio Taxi)', () => {
-    it('debe generar el resumen comparativo con las 3 modalidades completas', async () => {
+    it('debe generar el resumen comparativo con las 3 modalidades completas sin inventar tarifas no verificadas', async () => {
       const summary = await service.generateComparativeSummary('user_hu2_01', 'Hospital de Quilpué');
 
       expect(summary).toBeDefined();
       expect(summary.destination).toBe('Hospital de Quilpué');
       expect(summary.comparativeData).toBeDefined();
 
-      // Modalidad 1: Microbús
+      // Modalidad 1: Microbús (sin datos verificados cargados, declara explícitamente "No verificada")
       expect(summary.comparativeData.microbus).toBeDefined();
       expect(summary.comparativeData.microbus.lineas).toBeTruthy();
-      expect(summary.comparativeData.microbus.tarifaAdultoMayor).toContain('$150');
-      expect(summary.comparativeData.microbus.tarifaGeneral).toContain('$450');
+      expect(summary.comparativeData.microbus.tarifaAdultoMayor).toBe('No verificada');
+      expect(summary.comparativeData.microbus.tarifaGeneral).toBe('No verificada');
       expect(summary.comparativeData.microbus.frecuencia).toBeTruthy();
 
       // Modalidad 2: Colectivo
@@ -67,7 +72,7 @@ describe('HU #2 - Nivel 1: Pruebas Unitarias de ComparativeFlowService y Formate
   });
 
   describe('2. Formateo de Respuesta para Telegram y Web/WhatsApp', () => {
-    it('TelegramFormatter debe generar Inline Keyboard con 3 botones y callback_data asociado', () => {
+    it('TelegramFormatter debe generar teclado inferior dinámico (sin botones inline repetidos) con las 3 modalidades, ubicación y cierre', () => {
       const formatted = telegramFormatter.formatComparativeResponse('Plaza Quilpué', {
         microbus: { lineas: 'C02, 108', tarifaGeneral: '$450', tarifaAdultoMayor: '$150', frecuencia: '10 min' },
         colectivo: { lineas: 'Línea 1, 2', tarifaGeneral: '$850', tarifaAdultoMayor: '$600', frecuencia: '5 min' },
@@ -78,17 +83,22 @@ describe('HU #2 - Nivel 1: Pruebas Unitarias de ComparativeFlowService y Formate
       expect(formatted.parse_mode).toBe('HTML');
       expect(formatted.text).toContain('OPCIONES DE TRANSPORTE A: PLAZA QUILPUÉ');
       expect(formatted.reply_markup).toBeDefined();
-      expect(formatted.reply_markup.inline_keyboard).toHaveLength(2);
+      expect(formatted.reply_markup.inline_keyboard).toBeUndefined();
+      expect(formatted.reply_markup.resize_keyboard).toBe(true);
+      expect(formatted.reply_markup.keyboard).toHaveLength(4);
 
-      const fila1 = formatted.reply_markup.inline_keyboard[0];
-      const fila2 = formatted.reply_markup.inline_keyboard[1];
+      const fila1 = formatted.reply_markup.keyboard[0];
+      const fila2 = formatted.reply_markup.keyboard[1];
+      const fila3 = formatted.reply_markup.keyboard[2];
+      const fila4 = formatted.reply_markup.keyboard[3];
 
-      expect(fila1[0].text).toContain('1. Ver Micros');
-      expect(fila1[0].callback_data).toContain('sel_micro');
-      expect(fila1[1].text).toContain('2. Ver Colectivos');
-      expect(fila1[1].callback_data).toContain('sel_col');
-      expect(fila2[0].text).toContain('3. Ver Radio Taxis');
-      expect(fila2[0].callback_data).toContain('sel_taxi');
+      expect(fila1[0].text).toBe('🚌 Microbús');
+      expect(fila1[1].text).toBe('🚕 Colectivo');
+      expect(fila2[0].text).toBe('🚖 Radio Taxi');
+      expect(fila3[0].text).toBe('📍 Compartir mi ubicación');
+      expect(fila3[0].request_location).toBe(true);
+      expect(fila4[0].text).toBe('🔄 Otra consulta');
+      expect(fila4[1].text).toBe('✅ Finalizar');
     });
 
     it('FormatterService (Web/WhatsApp) debe estructurar texto numerado y legible para adulto mayor', () => {

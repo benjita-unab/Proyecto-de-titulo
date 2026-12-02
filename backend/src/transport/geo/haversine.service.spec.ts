@@ -182,5 +182,70 @@ describe('HaversineService', () => {
         lineasPermitidas: ['Linea 111'],
       })).resolves.toEqual([]);
     });
+
+    it('filtra estrictamente por comuna Quilpue y nunca devuelve paraderos de Villa Alemana aunque esten mas cerca', async () => {
+      jest.spyOn(service, 'getParadasList').mockResolvedValue([
+        verifiedStop({
+          idParada: 'PR-A-001',
+          nombre: 'Av. Valparaiso Villa Alemana',
+          comuna: 'Villa Alemana',
+          latitud: -33.0480,
+          longitud: -71.4000,
+          lineasAsociadas: 'Línea 107, Línea 111, Línea 119',
+        }),
+        verifiedStop({
+          idParada: 'PR-Q-051',
+          nombre: 'Av. Los Carrera esq. Thompson',
+          comuna: 'Quilpué',
+          latitud: -33.0483,
+          longitud: -71.4401,
+          lineasAsociadas: 'Línea 107, Línea 111, Línea 119',
+        }),
+      ]);
+
+      const closestOne = await service.findClosestStop(-33.0480, -71.4010, {
+        comuna: 'Quilpué',
+      });
+      expect(closestOne?.parada.idParada).toBe('PR-Q-051');
+      expect(closestOne?.parada.comuna).toBe('Quilpué');
+
+      const closestMany = await service.findClosestStops(-33.0480, -71.4010, {
+        lineasPermitidas: ['Línea 107', 'Línea 111', 'Línea 119'],
+        comuna: 'Quilpué',
+      });
+      expect(closestMany).toHaveLength(3);
+      expect(closestMany.every((r) => r.parada.comuna === 'Quilpué')).toBe(true);
+      expect(closestMany.every((r) => r.parada.idParada === 'PR-Q-051')).toBe(true);
+    });
+
+    it('nunca confunde Linea 107 o 111 con variantes directas Troncal Sur (107D / 111D)', async () => {
+      jest.spyOn(service, 'getParadasList').mockResolvedValue([
+        verifiedStop({
+          idParada: 'PR-Q-115',
+          nombre: 'Autopista Troncal Sur esq. Marga Marga',
+          comuna: 'Quilpué',
+          latitud: -33.0648,
+          longitud: -71.4218,
+          lineasAsociadas: 'Línea 107D, Línea 111D',
+        }),
+        verifiedStop({
+          idParada: 'PR-Q-127',
+          nombre: 'Las Palmas esq. Manquehue',
+          comuna: 'Quilpué',
+          latitud: -33.0660,
+          longitud: -71.4250,
+          lineasAsociadas: 'Línea 111',
+        }),
+      ]);
+
+      const res = await service.findClosestStops(-33.0648, -71.4218, {
+        lineasPermitidas: ['Línea 107', 'Línea 111'],
+        comuna: 'Quilpué',
+      });
+
+      expect(res).toHaveLength(1);
+      expect(res[0].parada.idParada).toBe('PR-Q-127');
+      expect(res[0].parada.lineasAsociadas).toBe('Línea 111');
+    });
   });
 });

@@ -301,4 +301,51 @@ describe('TelegramFormatterService', () => {
       expect(result.text).toContain('Línea 02');
     });
   });
+
+  describe('7. Paraderos cercanos hacia Hospital CAE con bajada y Google Maps', () => {
+    it('debe incluir bajada en San Martín esq. Samuel Valencia (PR-Q-070) desde el Centro', () => {
+      const res = service.formatNearbyStopsResponse(
+        [
+          {
+            parada: {
+              nombre: 'Av. Los Carrera esq. Cumming',
+              direccion: 'Av. Los Carrera esq. Cumming, Quilpué',
+              lineasAsociadas: 'Línea 107, Línea 111, Línea 119',
+              fuenteUrl: 'https://dtpr.gob.cl',
+            },
+            distanciaMetros: 99,
+            radioAmpliado: false,
+            googleMapsDirectionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=-33.0482883,-71.4414996',
+          },
+        ],
+        'Hospital de Quilpué',
+      );
+
+      expect(res.text).toContain('Dónde bajarse (Hospital CAE de Quilpué — San Martín 1270)');
+      expect(res.text).toContain('San Martín esq. Samuel Valencia (PR-Q-070)');
+      expect(res.text).toContain('https://maps.google.com/?q=-33.0518023,-71.4333552');
+    });
+
+    it('debe incluir bajada en San Martín esq. Buenos Aires (PR-Q-054) desde El Belloto', () => {
+      const res = service.formatNearbyStopsResponse(
+        [
+          {
+            parada: {
+              nombre: 'Tierras Rojas esq. El Alba',
+              direccion: 'Tierras Rojas esq. El Alba, Quilpué',
+              lineasAsociadas: 'Línea 107, Línea 119',
+              fuenteUrl: 'https://dtpr.gob.cl',
+            },
+            distanciaMetros: 42,
+            radioAmpliado: false,
+            googleMapsDirectionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=-33.0579207,-71.4091501',
+          },
+        ],
+        'Hospital de Quilpué',
+      );
+
+      expect(res.text).toContain('San Martín esq. Buenos Aires (PR-Q-054)');
+      expect(res.text).toContain('https://maps.google.com/?q=-33.0521398,-71.4333503');
+    });
+  });
 });

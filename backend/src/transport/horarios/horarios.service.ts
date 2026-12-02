@@ -65,61 +65,142 @@ export class HorariosService {
   }
 
   /**
-   * Entrega un resumen estructurado de las líneas y sus horarios habituales,
-   * permitiendo filtrar por comuna (Quilpué o Villa Alemana).
+   * Método síncrono heredado: ya no devuelve horarios hardcodeados sin fuente oficial.
+   * Usar `getLineasResumenVerificadas(comuna)` para consultar líneas y horarios verificados en Supabase.
    */
-  getLineasResumen(comuna?: string): Array<{ linea: string; recorrido: string; horarios: string; comuna: string }> {
-    const todas = [
-      {
-        linea: 'Línea C02',
-        recorrido: 'Peumo - Villa Alemana - Belloto Norte - Quilpué',
-        horarios: 'Lun a Dom 06:00 - 22:30 hrs (Cada 12-15 min)',
-        comuna: 'Quilpué y Villa Alemana',
-      },
-      {
-        linea: 'Línea 108',
-        recorrido: 'Peñablanca - Peumo - Centro Villa Alemana - Pompeya',
-        horarios: 'Lun a Dom 06:15 - 21:50 hrs (Cada 15 min)',
-        comuna: 'Villa Alemana',
-      },
-      {
-        linea: 'Línea C03',
-        recorrido: 'Los Pinos - Plaza Quilpué - Estación Quilpué',
-        horarios: 'Lun a Dom 06:00 - 22:00 hrs (Cada 10 min)',
-        comuna: 'Quilpué',
-      },
-      {
-        linea: 'Línea 111',
-        recorrido: 'Los Pinos - Hospital de Quilpué - Camino Troncal - Playa Ancha',
-        horarios: 'Lun a Dom 05:30 - 21:30 hrs (Cada 12 min)',
-        comuna: 'Quilpué',
-      },
-      {
-        linea: 'Línea Q02',
-        recorrido: 'Villa Alemana - El Belloto (Feria) - Centro Quilpué - Viña del Mar',
-        horarios: 'Lun a Dom 06:00 - 22:15 hrs (Cada 8-10 min)',
-        comuna: 'Quilpué y Villa Alemana',
-      },
-      {
-        linea: 'Línea 105-D',
-        recorrido: 'Peñablanca - Villa Alemana - Troncal Sur - Plaza Victoria Valparaíso',
-        horarios: 'Lun a Dom 05:45 - 22:00 hrs (Cada 15 min)',
-        comuna: 'Villa Alemana',
-      },
-    ];
+  getLineasResumen(_comuna?: string): Array<{ linea: string; recorrido: string; horarios: string; comuna: string }> {
+    return [];
+  }
 
-    if (!comuna) {
-      return todas;
+  /**
+   * Obtiene desde Supabase únicamente líneas con recorrido verificado (`verificado = true`,
+   * `fuente_url` HTTPS y `evidencia_fuente`) junto a sus franjas oficiales de `horario_servicio`.
+   */
+  async getLineasResumenVerificadas(
+    comuna?: string,
+  ): Promise<Array<{ linea: string; recorrido: string; horarios: string; comuna: string }>> {
+    if (!this.supabase) {
+      return [];
     }
 
-    const norm = comuna.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    if (norm.includes('villa') || norm.includes('alemana') || norm.includes('peñablanca') || norm.includes('penablanca')) {
-      return todas.filter((l) => l.comuna.includes('Villa Alemana'));
+    try {
+      let timeoutId: NodeJS.Timeout;
+      const fetchPromise = this.supabase
+        .from('recorrido_transporte')
+        .select(`
+          id_transporte,
+          nombre_recorrido,
+          calles_principales,
+          frecuencia,
+          pasa_hospital_quilpue,
+          fuente_url,
+          evidencia_fuente,
+          medio_transporte (
+            nombre_linea
+          )
+        `)
+        .eq('activo', true)
+        .eq('verificado', true)
+        .not('fuente_url', 'is', null)
+        .not('evidencia_fuente', 'is', null)
+        .order('pasa_hospital_quilpue', { ascending: false })
+        .limit(30);
+
+      const timeoutPromise = new Promise<{ data: any; error: any }>((resolve) => {
+        timeoutId = setTimeout(
+          () => resolve({ data: null, error: new Error('Timeout consultando recorridos verificados') }),
+          1500,
+        );
+        timeoutId.unref?.();
+      });
+
+      const { data: recorridos, error } = (await Promise.race([fetchPromise, timeoutPromise])) as any;
+      clearTimeout(timeoutId!);
+
+      if (error || !Array.isArray(recorridos) || recorridos.length === 0) {
+        return [];
+      }
+
+      const verified = recorridos.filter(
+        (r: any) =>
+          typeof r.fuente_url === 'string' &&
+          r.fuente_url.startsWith('https://') &&
+          typeof r.evidencia_fuente === 'string' &&
+          r.evidencia_fuente.trim().length > 0,
+      );
+
+      const normComuna = comuna
+        ? comuna.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        : '';
+
+      const filtered = normComuna
+        ? verified.filter((r: any) => {
+            const haystack = `${r.nombre_recorrido || ''} ${r.calles_principales || ''}`
+              .toLowerCase()
+              .normalize('NFD')
+              .replace(/[\u0300-\u036f]/g, '');
+            if (normComuna.includes('villa') || normComuna.includes('alemana') || normComuna.includes('penablanca')) {
+              return haystack.includes('villa alemana') || haystack.includes('penablanca');
+            }
+            if (normComuna.includes('limache')) {
+              return haystack.includes('limache');
+            }
+            if (normComuna.includes('olmue')) {
+              return haystack.includes('olmue');
+            }
+            if (normComuna.includes('quilpue')) {
+              return haystack.includes('quilpue');
+            }
+            return true;
+          })
+        : verified;
+
+      const selected = filtered.slice(0, 6);
+      if (selected.length === 0) {
+        return [];
+      }
+
+      const ids = selected.map((r: any) => r.id_transporte).filter(Boolean);
+      const { data: horariosRows } = await this.supabase
+        .from('horario_servicio')
+        .select('id_transporte, tipo_dia, hora_inicio, hora_termino')
+        .in('id_transporte', ids)
+        .eq('activo', true);
+
+      const horariosByTransporte = new Map<string, Record<string, string>>();
+      for (const h of (horariosRows || []) as any[]) {
+        if (!horariosByTransporte.has(h.id_transporte)) {
+          horariosByTransporte.set(h.id_transporte, {});
+        }
+        horariosByTransporte.get(h.id_transporte)![h.tipo_dia] = `${h.hora_inicio}-${h.hora_termino}`;
+      }
+
+      return selected.map((r: any) => {
+        const mt = Array.isArray(r.medio_transporte) ? r.medio_transporte[0] : r.medio_transporte;
+        const hMap = horariosByTransporte.get(r.id_transporte) || {};
+        const franjaParts = [
+          hMap.semana ? `Lun–Vie ${hMap.semana}` : null,
+          hMap.sabado ? `Sáb ${hMap.sabado}` : null,
+          hMap.domingo ? `Dom ${hMap.domingo}` : null,
+        ].filter(Boolean);
+
+        const horariosTexto =
+          franjaParts.length > 0
+            ? `${franjaParts.join(' · ')}${r.frecuencia ? ` (${r.frecuencia})` : ''}`
+            : r.frecuencia || 'Horario oficial DTPR disponible por línea';
+
+        const comunaMatch = String(r.calles_principales || '').match(/Comunas:\s*([^.]+)/i);
+        return {
+          linea: mt?.nombre_linea || r.nombre_recorrido,
+          recorrido: r.nombre_recorrido,
+          horarios: horariosTexto,
+          comuna: comunaMatch ? comunaMatch[1].trim() : comuna || 'Marga Marga',
+        };
+      });
+    } catch (err) {
+      this.logger.warn(`Error al consultar resumen verificado de horarios: ${err}`);
+      return [];
     }
-    if (norm.includes('quilpue')) {
-      return todas.filter((l) => l.comuna.includes('Quilpué'));
-    }
-    return todas;
   }
 
   /**
@@ -166,6 +247,7 @@ export class HorariosService {
           () => resolve({ data: null, error: new Error('Timeout consultando Supabase') }),
           1500,
         );
+        timeoutId.unref?.();
       });
 
       const { data, error } = (await Promise.race([fetchPromise, timeoutPromise])) as any;
@@ -211,6 +293,58 @@ export class HorariosService {
   }
 
   /**
+   * Resuelve día de la semana, hora y minuto en zona horaria America/Santiago
+   * cuando se recibe un timestamp con zona explícita (UTC/offset) o sin fecha.
+   * Si se entrega una fecha local sin zona o un objeto Date explícito, conserva su hora local.
+   */
+  private resolveLocalTimeParts(currentDate?: Date | string): {
+    dayOfWeek: number;
+    hours: number;
+    minutes: number;
+  } {
+    const hasExplicitTimeZone =
+      typeof currentDate === 'string' && /(?:Z|[+-]\d{2}:?\d{2})$/i.test(currentDate.trim());
+
+    if (!currentDate || hasExplicitTimeZone) {
+      const targetDate = currentDate ? new Date(currentDate) : new Date();
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Santiago',
+        weekday: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }).formatToParts(targetDate);
+
+      const weekdayMap: Record<string, number> = {
+        Sun: 0,
+        Mon: 1,
+        Tue: 2,
+        Wed: 3,
+        Thu: 4,
+        Fri: 5,
+        Sat: 6,
+      };
+
+      const weekdayStr = parts.find((p) => p.type === 'weekday')?.value ?? 'Mon';
+      const rawHour = Number(parts.find((p) => p.type === 'hour')?.value ?? '0');
+      const minutes = Number(parts.find((p) => p.type === 'minute')?.value ?? '0');
+
+      return {
+        dayOfWeek: weekdayMap[weekdayStr] ?? targetDate.getDay(),
+        hours: rawHour === 24 ? 0 : rawHour,
+        minutes,
+      };
+    }
+
+    const date = typeof currentDate === 'string' ? new Date(currentDate) : currentDate;
+    return {
+      dayOfWeek: date.getDay(),
+      hours: date.getHours(),
+      minutes: date.getMinutes(),
+    };
+  }
+
+  /**
    * Compara la hora dada (o la hora del celular/servidor) con el itinerario para detectar
    * si el servicio ya terminó o está activo. Permite pasar franjas dinámicas de Supabase.
    */
@@ -219,16 +353,11 @@ export class HorariosService {
     customFranjas?: FranjaHoraria[],
     extraInfo?: { linea?: string; empresa?: string },
   ): HorarioStatusResult {
-    const date = currentDate
-      ? typeof currentDate === 'string'
-        ? new Date(currentDate)
-        : currentDate
-      : new Date();
+    const { dayOfWeek, hours, minutes } = this.resolveLocalTimeParts(currentDate);
 
     const franjasList = customFranjas && customFranjas.length > 0 ? customFranjas : this.defaultHorarios;
 
-    const dayOfWeek = date.getDay(); // 0: Domingo, 1-5: Lunes a Viernes, 6: Sábado
-    const currentMinutes = date.getHours() * 60 + date.getMinutes();
+    const currentMinutes = hours * 60 + minutes;
 
     let currentFranja: FranjaHoraria | undefined;
     if (dayOfWeek >= 1 && dayOfWeek <= 5) {
@@ -239,9 +368,7 @@ export class HorariosService {
       currentFranja = franjasList.find((f) => f.tipoDia === 'domingo');
     }
 
-    const currentTime = `${String(date.getHours()).padStart(2, '0')}:${String(
-      date.getMinutes(),
-    ).padStart(2, '0')}`;
+    const currentTime = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 
     if (!currentFranja) {
       return {

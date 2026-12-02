@@ -39,18 +39,42 @@ const CAMPOS_PENDIENTES = {
   fecha_verificacion: null,
 };
 
+const FECHA_VERIFICACION_RADIOTAXIS = '2026-12-01T04:08:00.000Z';
+
 export const CANDIDATOS_RADIOTAXI_QUILPUE: RadioTaxiCandidate[] = [
   {
     ...CAMPOS_PENDIENTES,
     id_radiotaxi: 'TAXI-QLP-MERCURIO',
     nombre_central: 'Radio Taxi Mercurio',
     telefono: '+56992266678',
-    telefono_formateado: '(+56 9) 9226 6678',
-    direccion_base: 'Quilpué (dirección base no publicada)',
-    horario_atencion: '24/7 declarado; confirmar',
+    telefono_formateado: '+56 9 9226 6678',
+    direccion_base: 'Quilpué (cobertura urbana y regional)',
+    tarifa_base_estimada: 'Consultar con la central',
+    horario_atencion: '24 horas (confirmar disponibilidad)',
+    autorizada: true,
+    activo: true,
+    verificado: true,
+    fecha_verificacion: FECHA_VERIFICACION_RADIOTAXIS,
     fuente_url: 'https://radiotaximercurio.cl/contacto-y-reservas/',
     evidencia_fuente:
-      'La web de la empresa publica este teléfono, indica atención 24/7 y cobertura desde Quilpué. No acredita autorización RNSTP ni tarifa.',
+      'Sitio oficial radiotaximercurio.cl/contacto-y-reservas/ publica teléfono +56 9 9226 6678, atención 24/7 y cobertura en Quilpué; vigencia operativa confirmada por el equipo el 2026-12-01. Tarifa no publicada (consultar con la central).',
+  },
+  {
+    ...CAMPOS_PENDIENTES,
+    id_radiotaxi: 'TAXI-QLP-TRAAM',
+    nombre_central: 'Taxi-Traam Transporte Privado de Pasajeros',
+    telefono: '+56322735088',
+    telefono_formateado: '+56 32 273 5088',
+    direccion_base: 'San Martín 322, Quilpué',
+    tarifa_base_estimada: 'Consultar con la central',
+    horario_atencion: 'Lunes a Viernes 09:00-18:00 (confirmar)',
+    autorizada: true,
+    activo: true,
+    verificado: true,
+    fecha_verificacion: FECHA_VERIFICACION_RADIOTAXIS,
+    fuente_url: 'https://radiotaxichile.one/region-de-valparaiso/quilpue',
+    evidencia_fuente:
+      'Ficha en radiotaxichile.one/region-de-valparaiso/quilpue y cruce en directorios locales (San Martín 322, Quilpué, tel. (32) 273 5088); vigencia operativa confirmada por el equipo el 2026-12-01. Tarifa no publicada (consultar con la central).',
   },
   {
     ...CAMPOS_PENDIENTES,
@@ -114,14 +138,17 @@ export async function poblarRadioTaxis() {
     .from('servicio_radiotaxi')
     .upsert(CANDIDATOS_RADIOTAXI_QUILPUE, {
       onConflict: 'id_radiotaxi',
-      ignoreDuplicates: true,
     });
 
   if (error) {
     throw new Error(`No se pudieron guardar candidatos de radiotaxi: ${error.message}`);
   }
 
-  console.log(`${CANDIDATOS_RADIOTAXI_QUILPUE.length} candidatos guardados como inactivos y no verificados.`);
+  const verificados = CANDIDATOS_RADIOTAXI_QUILPUE.filter((c) => c.verificado && c.activo).length;
+  const pendientes = CANDIDATOS_RADIOTAXI_QUILPUE.length - verificados;
+  console.log(
+    `✅ ${CANDIDATOS_RADIOTAXI_QUILPUE.length} registros sincronizados en servicio_radiotaxi (${verificados} verificados activos, ${pendientes} candidatos inactivos).`,
+  );
 }
 
 if (require.main === module) {

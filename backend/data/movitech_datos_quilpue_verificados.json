@@ -1,0 +1,3872 @@
+{
+  "meta": {
+    "proyecto": "MoviTech",
+    "comuna": "Quilpué",
+    "destino_prioritario": {
+      "nombre": "Hospital CAE de Quilpué",
+      "direccion": "San Martín 1270, esquina Samuel Valencia, Quilpué",
+      "latitud": -33.0518023,
+      "longitud": -71.4333552,
+      "paraderos_validos_centro_a_hospital": [
+        "PR-Q-051",
+        "PR-Q-068",
+        "PR-Q-053",
+        "PR-Q-056",
+        "PR-Q-070",
+        "PR-Q-054"
+      ]
+    },
+    "fecha_exportacion": "2026-12-02T00:47:26.845Z",
+    "fuente_transporte_publico": "GTFS oficial DTPR Gran Valparaíso + trazados verificados Moovit PDF al 01-12-2026",
+    "nota_operador_dtpr": "UN1 Fenur S.A. fue cancelada por disolución; desde septiembre de 2025 los servicios 107, 111 y 119 operan bajo nuevas empresas reguladas por DTPR (https://dtpr.gob.cl/con-operacion-normal-comenzo-el-servicio-de-nuevas-empresas-de-transporte-publico-en-quilpue-y-villa-alemana/).",
+    "politica": "Solo datos verificados. Cero alucinaciones en tarifas, colectivos, horarios o teléfonos.",
+    "resumen": {
+      "total_paradas_quilpue": 161,
+      "paradas_quilpue_con_lineas_hospital": 39,
+      "lineas_directas_hospital": 3,
+      "lineas_excluidas_hospital_documentadas": [
+        "111D",
+        "302"
+      ],
+      "radiotaxis_verificados_activos": 2,
+      "colectivos_registrados_base_telefono": 3,
+      "colectivos_verificados_en_terreno": 0
+    },
+    "nota_sentido_hospital": "Solo paraderos de Quilpué en sentido hacia Hospital CAE (Centro por Av. Los Carrera -> PR-Q-070; El Belloto por Tierras Rojas con 107/119 -> PR-Q-054; Los Pinos con 111 -> PR-Q-054). Excluidos paraderos en sentido contrario hacia Viña del Mar/Playa Ancha (ej. PR-Q-062 Freire, PR-Q-078 Diego Portales, PR-Q-024 vereda norte)."
+  },
+  "hitos_centro_quilpue": [
+    {
+      "nombre": "Av. Los Carrera / Thompson (Centro)",
+      "paraderos_clave": [
+        "PR-Q-051"
+      ]
+    },
+    {
+      "nombre": "Av. Los Carrera / David Cortés",
+      "paraderos_clave": [
+        "PR-Q-068"
+      ]
+    },
+    {
+      "nombre": "Av. Los Carrera / San Martín",
+      "paraderos_clave": [
+        "PR-Q-053"
+      ]
+    },
+    {
+      "nombre": "San Martín / Covadonga",
+      "paraderos_clave": [
+        "PR-Q-056"
+      ]
+    },
+    {
+      "nombre": "San Martín / Samuel Valencia (Hospital CAE)",
+      "paraderos_clave": [
+        "PR-Q-070"
+      ]
+    },
+    {
+      "nombre": "San Martín / Buenos Aires (Hospital CAE)",
+      "paraderos_clave": [
+        "PR-Q-054"
+      ]
+    }
+  ],
+  "microbuses_directos_hospital": [
+    {
+      "linea": "107",
+      "id_transporte": "DTPR-107",
+      "id_recorrido": "REC-DTPR-107",
+      "nombre_recorrido": "Troncos Viejos – Las Rosas – Playa Ancha",
+      "operador": "Nuevas empresas reguladas DTPR (reemplazo ex UN1 Fenur, sept. 2025)",
+      "pasa_por_hospital": true,
+      "frecuencia": "Cada ~16 min (136 viajes/día hábil DTPR)",
+      "tarifa_adulto_mayor": "Tarifa rebajada legal 50% en buses regulados DTPR presentando cédula de identidad (monto exacto no publicado en base)",
+      "calles_principales": "Centro → Hospital CAE: Av. Los Carrera (Los Carrera 277 → 549 → 981 → 1422-1448) → San Martín (San Martín - Covadonga / Sur → San Martín - Samuel Valencia / Sur → Hospital Quilpué / Sur) → Buenos Aires - Peyronet. Paraderos válidos hacia Hospital CAE: PR-Q-051, PR-Q-068, PR-Q-053, PR-Q-056, PR-Q-070, PR-Q-054.",
+      "paraderos_verificados_ordenados": [
+        "PR-Q-051",
+        "PR-Q-068",
+        "PR-Q-053",
+        "PR-Q-056",
+        "PR-Q-070",
+        "PR-Q-054"
+      ],
+      "horarios": [
+        {
+          "tipo_dia": "domingo",
+          "dias": "Domingos y Festivos",
+          "hora_inicio": "07:04",
+          "hora_termino": "22:10"
+        },
+        {
+          "tipo_dia": "semana",
+          "dias": "Lunes a Viernes",
+          "hora_inicio": "06:04",
+          "hora_termino": "23:59"
+        },
+        {
+          "tipo_dia": "sabado",
+          "dias": "Sábados",
+          "hora_inicio": "06:04",
+          "hora_termino": "23:14"
+        }
+      ],
+      "fuente_url": "https://appassets.mvtdev.com/map/188/l/3121/209624.pdf",
+      "evidencia_fuente": "Trazado verificado Moovit PDF al 2026-12-01 (sin paso por eje Claudio Vicuña–Aníbal Pinto hacia Hospital). Operador regulado DTPR post UN1 Fenur (sept. 2025): https://dtpr.gob.cl/con-operacion-normal-comenzo-el-servicio-de-nuevas-empresas-de-transporte-publico-en-quilpue-y-villa-alemana/"
+    },
+    {
+      "linea": "111",
+      "id_transporte": "DTPR-111",
+      "id_recorrido": "REC-DTPR-111",
+      "nombre_recorrido": "Los Pinos – Hospital – Peyronet – Playa Ancha",
+      "operador": "Nuevas empresas reguladas DTPR (reemplazo ex UN1 Fenur, sept. 2025)",
+      "pasa_por_hospital": true,
+      "frecuencia": "Cada ~15 min (134 viajes/día hábil DTPR)",
+      "tarifa_adulto_mayor": "Tarifa rebajada legal 50% en buses regulados DTPR presentando cédula de identidad (monto exacto no publicado en base)",
+      "calles_principales": "Centro → Hospital CAE: Av. Los Carrera (Los Carrera 277 → 549 → 981 → 1422-1448) → San Martín (San Martín - Covadonga → San Martín - Samuel Valencia / Sur → Hospital Quilpué / Sur → San Martín 1450) → Peyronet 1590 → Los Pinos. Excluye variante 111-D (Troncal Sur). Paraderos válidos hacia Hospital CAE: PR-Q-051, PR-Q-068, PR-Q-053, PR-Q-056, PR-Q-070, PR-Q-054.",
+      "paraderos_verificados_ordenados": [
+        "PR-Q-051",
+        "PR-Q-068",
+        "PR-Q-053",
+        "PR-Q-056",
+        "PR-Q-070",
+        "PR-Q-054"
+      ],
+      "horarios": [
+        {
+          "tipo_dia": "domingo",
+          "dias": "Domingos y Festivos",
+          "hora_inicio": "07:09",
+          "hora_termino": "22:11"
+        },
+        {
+          "tipo_dia": "semana",
+          "dias": "Lunes a Viernes",
+          "hora_inicio": "06:10",
+          "hora_termino": "23:21"
+        },
+        {
+          "tipo_dia": "sabado",
+          "dias": "Sábados",
+          "hora_inicio": "06:10",
+          "hora_termino": "23:16"
+        }
+      ],
+      "fuente_url": "https://appassets.mvtdev.com/map/188/l/3121/351899.pdf",
+      "evidencia_fuente": "Trazado verificado Moovit PDF al 2026-12-01 (sin paso por eje Claudio Vicuña–Aníbal Pinto hacia Hospital; excluye 111-D https://appassets.mvtdev.com/map/188/l/3121/506412.pdf). Operador regulado DTPR post UN1 Fenur (sept. 2025): https://dtpr.gob.cl/con-operacion-normal-comenzo-el-servicio-de-nuevas-empresas-de-transporte-publico-en-quilpue-y-villa-alemana/"
+    },
+    {
+      "linea": "119",
+      "id_transporte": "DTPR-119",
+      "id_recorrido": "REC-DTPR-119",
+      "nombre_recorrido": "Pompeya – Troncos Viejos / Peñablanca",
+      "operador": "Nuevas empresas reguladas DTPR (reemplazo ex UN1 Fenur, sept. 2025)",
+      "pasa_por_hospital": true,
+      "frecuencia": "Cada ~11 min (194 viajes/día hábil DTPR)",
+      "tarifa_adulto_mayor": "Tarifa rebajada legal 50% en buses regulados DTPR presentando cédula de identidad (monto exacto no publicado en base)",
+      "calles_principales": "Centro → Hospital CAE: Pedro Montt - Samuel Valencia → Av. Los Carrera (Los Carrera 277 → 549 → 981 → 1422-1448) → San Martín (San Martín - Covadonga / Sur → San Martín - Samuel Valencia / Sur → Hospital Quilpué / Sur) → Buenos Aires - Peyronet. NO pasa por Irarrázaval ni Aníbal Pinto (PR-Q-079). Paraderos válidos hacia Hospital CAE: PR-Q-051, PR-Q-068, PR-Q-053, PR-Q-056, PR-Q-070, PR-Q-054.",
+      "paraderos_verificados_ordenados": [
+        "PR-Q-051",
+        "PR-Q-068",
+        "PR-Q-053",
+        "PR-Q-056",
+        "PR-Q-070",
+        "PR-Q-054"
+      ],
+      "horarios": [
+        {
+          "tipo_dia": "domingo",
+          "dias": "Domingos y Festivos",
+          "hora_inicio": "08:01",
+          "hora_termino": "22:00"
+        },
+        {
+          "tipo_dia": "semana",
+          "dias": "Lunes a Viernes",
+          "hora_inicio": "06:01",
+          "hora_termino": "23:06"
+        },
+        {
+          "tipo_dia": "sabado",
+          "dias": "Sábados",
+          "hora_inicio": "07:01",
+          "hora_termino": "23:03"
+        }
+      ],
+      "fuente_url": "https://appassets.mvtdev.com/map/188/l/3121/209635.pdf",
+      "evidencia_fuente": "Trazado verificado Moovit PDF al 2026-12-01 (eliminada asociación errónea PR-Q-079 Irarrázaval esq. Aníbal Pinto). Operador regulado DTPR post UN1 Fenur (sept. 2025): https://dtpr.gob.cl/con-operacion-normal-comenzo-el-servicio-de-nuevas-empresas-de-transporte-publico-en-quilpue-y-villa-alemana/"
+    }
+  ],
+  "microbuses_excluidos_hospital": [
+    {
+      "linea": "111D",
+      "id_transporte": "DTPR-111D",
+      "id_recorrido": "REC-DTPR-111D",
+      "nombre_recorrido": "Variante 111-D (Troncal Sur – Excluida Hospital CAE)",
+      "operador": "Nuevas empresas reguladas DTPR (reemplazo ex UN1 Fenur, sept. 2025)",
+      "pasa_por_hospital": false,
+      "frecuencia": "Cada ~90 min (12 viajes/día hábil DTPR)",
+      "tarifa_adulto_mayor": "Tarifa rebajada legal 50% en buses regulados DTPR presentando cédula de identidad (monto exacto no publicado en base)",
+      "calles_principales": "Circula por Autopista Troncal Sur. NO pasa por el centro de Quilpué ni frente al Hospital CAE (San Martín 1270).",
+      "paraderos_verificados_ordenados": [],
+      "horarios": [],
+      "fuente_url": "https://appassets.mvtdev.com/map/188/l/3121/506412.pdf",
+      "evidencia_fuente": "Moovit PDF verificado al 2026-12-01: variante 111-D excluida explícitamente de recomendaciones hacia Hospital CAE."
+    },
+    {
+      "linea": "302",
+      "id_transporte": "DTPR-302",
+      "id_recorrido": "REC-DTPR-302",
+      "nombre_recorrido": "Concón – Marga Marga – Peñablanca (Sol y Mar S.A.)",
+      "operador": "Sol y Mar S.A.",
+      "pasa_por_hospital": false,
+      "frecuencia": "Cada ~16 min (146 viajes/día hábil DTPR)",
+      "tarifa_adulto_mayor": "Tarifa rebajada legal 50% en buses regulados DTPR presentando cédula de identidad (monto exacto no publicado en base)",
+      "calles_principales": "Centro → sector Marga Marga: Los Carrera 981 → Los Carrera - David Cortés → David Cortés → Blanco - San Martín → Marga Marga - Recoleta → Marga Marga - Samuel Valencia → Marga Marga - Porvenir. Regreso hacia Concón: Marga Marga - Buenos Aires → Blanco - Las Rosas → Freire → centro → Los Carrera. NO circula por calle San Martín frente al Hospital CAE (San Martín 1270).",
+      "paraderos_verificados_ordenados": [
+        "PR-Q-051",
+        "PR-Q-068",
+        "PR-Q-071",
+        "PR-Q-058"
+      ],
+      "horarios": [
+        {
+          "tipo_dia": "domingo",
+          "dias": "Domingos y Festivos",
+          "hora_inicio": "07:00",
+          "hora_termino": "23:17"
+        },
+        {
+          "tipo_dia": "semana",
+          "dias": "Lunes a Viernes",
+          "hora_inicio": "05:00",
+          "hora_termino": "23:59"
+        },
+        {
+          "tipo_dia": "sabado",
+          "dias": "Sábados",
+          "hora_inicio": "06:00",
+          "hora_termino": "23:59"
+        }
+      ],
+      "fuente_url": "https://appassets.mvtdev.com/map/188/l/3121/209658.pdf",
+      "evidencia_fuente": "Trazado verificado Moovit PDF al 2026-12-01 (Sol y Mar S.A.): eliminada asociación errónea PR-Q-070 (San Martín esq. Samuel Valencia); marcada pasa_hospital_quilpue=false por circular por Av. Marga Marga a varias cuadras de San Martín 1270."
+    }
+  ],
+  "colectivos": {
+    "estado": "3 líneas de Quilpué registradas en Supabase con base, teléfono y fuentes verificadas al 2026-12-01; recorrido exacto, paso por Hospital CAE, tarifa oficial y horario exacto quedan como Por confirmar en terreno (verificado = false).",
+    "politica_tarifa_adulto_mayor": "No aplica automáticamente la rebaja legal del 50% de adulto mayor (según DTPR Valparaíso 2026 esa rebaja legal rige para buses regulados: https://dtpr.gob.cl/wp-content/uploads/2026/06/Ficha-Valparaiso-2026V2.pdf).",
+    "lineas": [
+      {
+        "id_colectivo": "COL-QLP-100",
+        "id_transporte": "TRANS-COL-100",
+        "nombre_comercial": "Línea de Colectivos 100 Centenario S.A. (Colectivos Línea 100)",
+        "comuna": "Quilpué",
+        "base_verificada": "Esmeralda 853, Quilpué",
+        "telefono_verificado": "+56 9 6225 9677",
+        "sector_confirmado": "Por confirmar en terreno",
+        "paso_hospital_cae": "Por confirmar en terreno",
+        "tarifa_vigente": "Por confirmar en terreno",
+        "horario_vigente": "Por confirmar en terreno",
+        "verificado": false,
+        "fecha_verificacion": "2026-12-01",
+        "fuentes_verificadas": [
+          "https://www.waze.com/es/live-map/directions/cl/valparaiso/quilpue/linea-de-colectivos-100-centenario-s.a?to=place.ChIJr3SiywLZiZYRYhxdvb6cVso",
+          "https://moovitapp.com/index/es-419/transporte_p%C3%BAblico-Colectivos_linea_100-Valparaiso_y_Vina_del_Mar-site_17883808-3121",
+          "https://www.facebook.com/profile.php?id=100010467134195"
+        ]
+      },
+      {
+        "id_colectivo": "COL-QLP-NUEVO-MILENIO",
+        "id_transporte": "TRANS-COL-NUEVO-MILENIO",
+        "nombre_comercial": "Inversiones Nuevo Milenio S.A. (Colectivos Nuevo Milenio)",
+        "comuna": "Quilpué",
+        "base_verificada": "Av. Los Carrera 781, Quilpué",
+        "telefono_verificado": "+56 9 3529 6851",
+        "sector_confirmado": "Centro de Quilpué (Av. Los Carrera) – Los Pinos",
+        "paso_hospital_cae": "Por confirmar en terreno",
+        "tarifa_vigente": "Por confirmar en terreno",
+        "horario_vigente": "Por confirmar en terreno",
+        "verificado": false,
+        "fecha_verificacion": "2026-12-01",
+        "fuentes_verificadas": [
+          "https://moovitapp.com/index/es-419/transporte_p%C3%BAblico-Colectivos_Nuevo_Milenio-Valparaiso_y_Vina_del_Mar-site_17883817-3121",
+          "https://www.germantoro.cl/transporte-en-los-pinos-quilpue/"
+        ]
+      },
+      {
+        "id_colectivo": "COL-QLP-MARGA-MARGA",
+        "id_transporte": "TRANS-COL-MARGA-MARGA",
+        "nombre_comercial": "Colectivos Marga Marga",
+        "comuna": "Quilpué",
+        "base_verificada": "Av. Los Carrera 744, Quilpué",
+        "telefono_verificado": "+56 32 292 1503",
+        "sector_confirmado": "Centro de Quilpué (Av. Los Carrera) – Los Pinos",
+        "paso_hospital_cae": "Por confirmar en terreno",
+        "tarifa_vigente": "No publicada en fuente estatal (reseñas de usuarios en Google Maps oct 2026 mencionan .000 referenciales; confirmar en terreno antes de mostrar como oficial)",
+        "horario_vigente": "Lunes a domingo, 24 horas (referencial Google Maps; confirmar última salida real en terreno)",
+        "verificado": false,
+        "fecha_verificacion": "2026-12-01",
+        "fuentes_verificadas": [
+          "https://www.amarillas.cl/fichas/taxis-colectivos-marga-marga_15362714",
+          "https://www.germantoro.cl/transporte-en-los-pinos-quilpue/"
+        ]
+      }
+    ]
+  },
+  "radiotaxis_verificados": [
+    {
+      "id_radiotaxi": "TAXI-QLP-MERCURIO",
+      "nombre_central": "Radio Taxi Mercurio",
+      "telefono": "+56992266678",
+      "telefono_formateado": "+56 9 9226 6678",
+      "direccion_base": "Quilpué (cobertura urbana y regional)",
+      "comuna": "Quilpué",
+      "tarifa_base_estimada": "Consultar con la central",
+      "horario_atencion": "24 horas (confirmar disponibilidad)",
+      "fuente_url": "https://radiotaximercurio.cl/contacto-y-reservas/",
+      "evidencia_fuente": "Sitio oficial radiotaximercurio.cl/contacto-y-reservas/ publica teléfono +56 9 9226 6678, atención 24/7 y cobertura en Quilpué; vigencia operativa confirmada por el equipo el 2026-12-01. Tarifa no publicada (consultar con la central)."
+    },
+    {
+      "id_radiotaxi": "TAXI-QLP-TRAAM",
+      "nombre_central": "Taxi-Traam Transporte Privado de Pasajeros",
+      "telefono": "+56322735088",
+      "telefono_formateado": "+56 32 273 5088",
+      "direccion_base": "San Martín 322, Quilpué",
+      "comuna": "Quilpué",
+      "tarifa_base_estimada": "Consultar con la central",
+      "horario_atencion": "Lunes a Viernes 09:00-18:00 (confirmar)",
+      "fuente_url": "https://radiotaxichile.one/region-de-valparaiso/quilpue",
+      "evidencia_fuente": "Ficha en radiotaxichile.one/region-de-valparaiso/quilpue y cruce en directorios locales (San Martín 322, Quilpué, tel. (32) 273 5088); vigencia operativa confirmada por el equipo el 2026-12-01. Tarifa no publicada (consultar con la central)."
+    }
+  ],
+  "paradas_quilpue": [
+    {
+      "id_parada": "PAR-QLP-01",
+      "nombre": "Hospital de Quilpué (Acceso Principal)",
+      "comuna": "Quilpué",
+      "latitud": -33.052,
+      "longitud": -71.448,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 111",
+        "C02",
+        "Línea 4 Colectivo",
+        "Radio Taxi Los Lagos"
+      ],
+      "lineas_hospital_directas": [
+        "111"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PAR-QLP-02",
+      "nombre": "Plaza Manuel Blanco Encalada (Centro Quilpué)",
+      "comuna": "Quilpué",
+      "latitud": -33.0483,
+      "longitud": -71.4431,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Líneas C02",
+        "C03",
+        "Q02",
+        "108",
+        "Colectivos 1",
+        "2",
+        "3",
+        "5"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PAR-QLP-03",
+      "nombre": "Estación Metro Quilpué",
+      "comuna": "Quilpué",
+      "latitud": -33.0465,
+      "longitud": -71.4445,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Tren Limache-Puerto",
+        "C02",
+        "C03",
+        "111",
+        "Colectivos 1",
+        "3",
+        "6"
+      ],
+      "lineas_hospital_directas": [
+        "111"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PAR-QLP-04",
+      "nombre": "Feria El Belloto (Paradero Central)",
+      "comuna": "Quilpué",
+      "latitud": -33.051,
+      "longitud": -71.433,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Q02",
+        "C02",
+        "Línea 2 Colectivo Belloto Sur"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PAR-QLP-05",
+      "nombre": "Terminal / Plaza Los Pinos",
+      "comuna": "Quilpué",
+      "latitud": -33.072,
+      "longitud": -71.436,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea C03",
+        "111",
+        "Línea 3 Colectivo"
+      ],
+      "lineas_hospital_directas": [
+        "111"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-001",
+      "nombre": "F560 esq. F50",
+      "comuna": "Quilpué",
+      "latitud": -33.0869856,
+      "longitud": -71.3779961,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 302"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-002",
+      "nombre": "Lo Orozco esq. F560",
+      "comuna": "Quilpué",
+      "latitud": -33.0871057,
+      "longitud": -71.3797718,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 302"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-003",
+      "nombre": "Av. Los Carrera esq. Miraflores",
+      "comuna": "Quilpué",
+      "latitud": -33.0470845,
+      "longitud": -71.4522605,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 103",
+        "Línea 109"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-004",
+      "nombre": "Los Lunes esq. Los Deportes",
+      "comuna": "Quilpué",
+      "latitud": -33.0412036,
+      "longitud": -71.4832656,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 121",
+        "Línea 609"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-005",
+      "nombre": "Los Carrera esq. Estrella Polar",
+      "comuna": "Quilpué",
+      "latitud": -33.0386766,
+      "longitud": -71.4782105,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 112",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-006",
+      "nombre": "Los Carrera esq.  Av. Alemania",
+      "comuna": "Quilpué",
+      "latitud": -33.0352535,
+      "longitud": -71.4839536,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 112",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea 609",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-007",
+      "nombre": "Los Lunes esq. La Quebrada",
+      "comuna": "Quilpué",
+      "latitud": -33.0374947,
+      "longitud": -71.4840198,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 121",
+        "Línea 609"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-008",
+      "nombre": "Cruz Del Sur esq. Marte",
+      "comuna": "Quilpué",
+      "latitud": -33.0414965,
+      "longitud": -71.4811564,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 121",
+        "Línea 609"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-009",
+      "nombre": "Los Carrera esq. Estrella Polar",
+      "comuna": "Quilpué",
+      "latitud": -33.0388594,
+      "longitud": -71.4784192,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 107",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 111",
+        "Línea 112",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [
+        "107",
+        "111"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-010",
+      "nombre": "Av. Los Carrera esq. Solidaridad",
+      "comuna": "Quilpué",
+      "latitud": -33.0408213,
+      "longitud": -71.4725441,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 106",
+        "Línea 108",
+        "Línea 110",
+        "Línea 112",
+        "Línea 115",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-011",
+      "nombre": "Av. Los Carrera esq. Cooperacion",
+      "comuna": "Quilpué",
+      "latitud": -33.0423998,
+      "longitud": -71.4683451,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 103",
+        "Línea 105",
+        "Línea 106",
+        "Línea 108",
+        "Línea 110",
+        "Línea 112",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-012",
+      "nombre": "Hevia esq. Flamarion",
+      "comuna": "Quilpué",
+      "latitud": -33.0471835,
+      "longitud": -71.4693733,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 108"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-013",
+      "nombre": "Av. Los Carrera esq. Cooperacion",
+      "comuna": "Quilpué",
+      "latitud": -33.0420367,
+      "longitud": -71.469513,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 103",
+        "Línea 105",
+        "Línea 106",
+        "Línea 107",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 111",
+        "Línea 112",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [
+        "107",
+        "111"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-014",
+      "nombre": "Av. Los Carrera esq. Vergara",
+      "comuna": "Quilpué",
+      "latitud": -33.0429254,
+      "longitud": -71.465723,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 103",
+        "Línea 105",
+        "Línea 106",
+        "Línea 107",
+        "Línea 109",
+        "Línea 110",
+        "Línea 111",
+        "Línea 112",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [
+        "107",
+        "111"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-015",
+      "nombre": "Av. Los Carrera esq. Julio Velasco",
+      "comuna": "Quilpué",
+      "latitud": -33.0439172,
+      "longitud": -71.4619784,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 103",
+        "Línea 105",
+        "Línea 106",
+        "Línea 107",
+        "Línea 109",
+        "Línea 110",
+        "Línea 111",
+        "Línea 112",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [
+        "107",
+        "111"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-016",
+      "nombre": "Av. Los Carrera esq. La Place",
+      "comuna": "Quilpué",
+      "latitud": -33.0455621,
+      "longitud": -71.4588639,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 103",
+        "Línea 105",
+        "Línea 106",
+        "Línea 107",
+        "Línea 109",
+        "Línea 110",
+        "Línea 111",
+        "Línea 112",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [
+        "107",
+        "111"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-017",
+      "nombre": "Av. Los Carrera esq. Charles Darwin",
+      "comuna": "Quilpué",
+      "latitud": -33.046237,
+      "longitud": -71.4568261,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 103",
+        "Línea 105",
+        "Línea 106",
+        "Línea 109",
+        "Línea 110",
+        "Línea 112",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-018",
+      "nombre": "Av. Los Carrera esq. Byers",
+      "comuna": "Quilpué",
+      "latitud": -33.0471067,
+      "longitud": -71.4500209,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 103",
+        "Línea 105",
+        "Línea 106",
+        "Línea 107",
+        "Línea 109",
+        "Línea 110",
+        "Línea 111",
+        "Línea 112",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [
+        "107",
+        "111"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-019",
+      "nombre": "Humboldt esq. Av. Lizana",
+      "comuna": "Quilpué",
+      "latitud": -33.0562843,
+      "longitud": -71.4604373,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 108"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-020",
+      "nombre": "Atacama esq. Vallenar",
+      "comuna": "Quilpué",
+      "latitud": -33.0577955,
+      "longitud": -71.4632765,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 108"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-021",
+      "nombre": "Atacama esq. Calama",
+      "comuna": "Quilpué",
+      "latitud": -33.0578558,
+      "longitud": -71.4669909,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 108"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-022",
+      "nombre": "San Francisco De Asis esq. Julio Velasco",
+      "comuna": "Quilpué",
+      "latitud": -33.0511133,
+      "longitud": -71.4667006,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 104",
+        "Línea 108"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-023",
+      "nombre": "Anita Lizana esq. Guillermo Ling",
+      "comuna": "Quilpué",
+      "latitud": -33.0577179,
+      "longitud": -71.4544177,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 104",
+        "Línea 108"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-024",
+      "nombre": "Los Carrera esq. Arturo Prat",
+      "comuna": "Quilpué",
+      "latitud": -33.0477205,
+      "longitud": -71.4462812,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 103",
+        "Línea 105",
+        "Línea 106",
+        "Línea 109",
+        "Línea 110",
+        "Línea 112",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-025",
+      "nombre": "Av. Los Carrera esq. Arturo Prat",
+      "comuna": "Quilpué",
+      "latitud": -33.0478898,
+      "longitud": -71.4459764,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 103",
+        "Línea 105",
+        "Línea 106",
+        "Línea 107",
+        "Línea 109",
+        "Línea 110",
+        "Línea 111",
+        "Línea 112",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 119",
+        "Línea 121",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [
+        "107",
+        "111",
+        "119"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-026",
+      "nombre": "Frodden esq. Quidora",
+      "comuna": "Quilpué",
+      "latitud": -33.0550341,
+      "longitud": -71.463984,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 108",
+        "Línea 119"
+      ],
+      "lineas_hospital_directas": [
+        "119"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-027",
+      "nombre": "Anita Lizana esq. Manuel Plaza",
+      "comuna": "Quilpué",
+      "latitud": -33.0569161,
+      "longitud": -71.456417,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 104",
+        "Línea 108"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-028",
+      "nombre": "Barros Arana esq. Victoria",
+      "comuna": "Quilpué",
+      "latitud": -33.0570926,
+      "longitud": -71.4485586,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 108"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-029",
+      "nombre": "Av. Los Carrera esq. C. Tres",
+      "comuna": "Quilpué",
+      "latitud": -33.0406501,
+      "longitud": -71.4727189,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 108",
+        "Línea 110",
+        "Línea 112",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-030",
+      "nombre": "Av. Los Carrera esq. Julio Velasco",
+      "comuna": "Quilpué",
+      "latitud": -33.0440631,
+      "longitud": -71.4613319,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 103",
+        "Línea 105",
+        "Línea 106",
+        "Línea 109",
+        "Línea 110",
+        "Línea 112",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-031",
+      "nombre": "Av. Los Carrera esq. Charles Darwin",
+      "comuna": "Quilpué",
+      "latitud": -33.046576,
+      "longitud": -71.4564157,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 103",
+        "Línea 105",
+        "Línea 106",
+        "Línea 107",
+        "Línea 109",
+        "Línea 110",
+        "Línea 111",
+        "Línea 112",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [
+        "107",
+        "111"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-032",
+      "nombre": "Av. Los Carrera esq. Santa Maria",
+      "comuna": "Quilpué",
+      "latitud": -33.0471002,
+      "longitud": -71.4521882,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 105",
+        "Línea 106",
+        "Línea 110",
+        "Línea 112",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-033",
+      "nombre": "Santa Rosa esq. Pedro Montt",
+      "comuna": "Quilpué",
+      "latitud": -33.0522403,
+      "longitud": -71.4511997,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 119"
+      ],
+      "lineas_hospital_directas": [
+        "119"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-034",
+      "nombre": "Atacama esq. Chanaral",
+      "comuna": "Quilpué",
+      "latitud": -33.0577191,
+      "longitud": -71.4620105,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 108"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-035",
+      "nombre": "Anita Lizana esq. Pasaje California",
+      "comuna": "Quilpué",
+      "latitud": -33.0562524,
+      "longitud": -71.4584986,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 108",
+        "Línea 119"
+      ],
+      "lineas_hospital_directas": [
+        "119"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-036",
+      "nombre": "Atacama esq. El Loa",
+      "comuna": "Quilpué",
+      "latitud": -33.0578626,
+      "longitud": -71.4649541,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 108"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-037",
+      "nombre": "Frodden esq. Antofagasta",
+      "comuna": "Quilpué",
+      "latitud": -33.0549492,
+      "longitud": -71.4647037,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 108",
+        "Línea 119"
+      ],
+      "lineas_hospital_directas": [
+        "119"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-038",
+      "nombre": "Julio Velasco esq. Quidora",
+      "comuna": "Quilpué",
+      "latitud": -33.0524356,
+      "longitud": -71.4673519,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 108",
+        "Línea 119"
+      ],
+      "lineas_hospital_directas": [
+        "119"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-039",
+      "nombre": "Anibal Pinto esq.  Av. Los Carrera",
+      "comuna": "Quilpué",
+      "latitud": -33.0480557,
+      "longitud": -71.4455194,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 107",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 111",
+        "Línea 112",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 119",
+        "Línea 121",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [
+        "107",
+        "111",
+        "119"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-040",
+      "nombre": "Quidora esq. Arauco",
+      "comuna": "Quilpué",
+      "latitud": -33.0567401,
+      "longitud": -71.461662,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 108"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-041",
+      "nombre": "Av. Los Carrera esq. Laplace",
+      "comuna": "Quilpué",
+      "latitud": -33.0455102,
+      "longitud": -71.458553,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 103",
+        "Línea 105",
+        "Línea 106",
+        "Línea 109",
+        "Línea 110",
+        "Línea 112",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-042",
+      "nombre": "Av. Los Carrera esq. Vergara",
+      "comuna": "Quilpué",
+      "latitud": -33.0427793,
+      "longitud": -71.465698,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 103",
+        "Línea 105",
+        "Línea 106",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 112",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-043",
+      "nombre": "Calle 3 esq. Pasaje 2",
+      "comuna": "Quilpué",
+      "latitud": -33.0446904,
+      "longitud": -71.473405,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 104",
+        "Línea 119"
+      ],
+      "lineas_hospital_directas": [
+        "119"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-044",
+      "nombre": "Av. Los Carrera esq. Pedro Montt",
+      "comuna": "Quilpué",
+      "latitud": -33.0471641,
+      "longitud": -71.4494477,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 103",
+        "Línea 105",
+        "Línea 106",
+        "Línea 107",
+        "Línea 109",
+        "Línea 110",
+        "Línea 111",
+        "Línea 112",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [
+        "107",
+        "111"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-045",
+      "nombre": "Calle Villa Alemana esq. Pedro Montt",
+      "comuna": "Quilpué",
+      "latitud": -33.0594575,
+      "longitud": -71.4511504,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 108"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-046",
+      "nombre": "Anita Lizana esq. Guillermo Ling",
+      "comuna": "Quilpué",
+      "latitud": -33.0578876,
+      "longitud": -71.4544586,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 104",
+        "Línea 108"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-047",
+      "nombre": "Barros Arana esq. Victoria",
+      "comuna": "Quilpué",
+      "latitud": -33.0570268,
+      "longitud": -71.4483173,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 108"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-048",
+      "nombre": "Mexico esq. Pasaje Guatemala",
+      "comuna": "Quilpué",
+      "latitud": -33.0606223,
+      "longitud": -71.4441818,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 104"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-049",
+      "nombre": "Ricardo Cumming esq. Pablo Neruda",
+      "comuna": "Quilpué",
+      "latitud": -33.0569568,
+      "longitud": -71.4412265,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 104"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-051",
+      "nombre": "Av. Los Carrera esq. Thompson",
+      "comuna": "Quilpué",
+      "latitud": -33.0483731,
+      "longitud": -71.4400921,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 107",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 111",
+        "Línea 112",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 119",
+        "Línea 121",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea C02",
+        "Línea C03",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [
+        "107",
+        "111",
+        "119"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-052",
+      "nombre": "Los Diamantes esq. Malaquita",
+      "comuna": "Quilpué",
+      "latitud": -33.0637263,
+      "longitud": -71.4363065,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 112",
+        "Línea C02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-053",
+      "nombre": "Av. Los Carrera esq. San Martin",
+      "comuna": "Quilpué",
+      "latitud": -33.0484459,
+      "longitud": -71.4333718,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 107",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 111",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 119",
+        "Línea 121",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea C02",
+        "Línea C03",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [
+        "107",
+        "111",
+        "119"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-054",
+      "nombre": "San Martin esq. Buenos Aires",
+      "comuna": "Quilpué",
+      "latitud": -33.0521398,
+      "longitud": -71.4333503,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 107",
+        "Línea 111",
+        "Línea 119"
+      ],
+      "lineas_hospital_directas": [
+        "107",
+        "111",
+        "119"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-055",
+      "nombre": "Las Elenas esq. Pasaje 2",
+      "comuna": "Quilpué",
+      "latitud": -33.0608675,
+      "longitud": -71.4298438,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 111"
+      ],
+      "lineas_hospital_directas": [
+        "111"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-056",
+      "nombre": "San Martin esq. Covadonga",
+      "comuna": "Quilpué",
+      "latitud": -33.050682,
+      "longitud": -71.4329641,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 107",
+        "Línea 111",
+        "Línea 119"
+      ],
+      "lineas_hospital_directas": [
+        "107",
+        "111",
+        "119"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-057",
+      "nombre": "Las Nereidas esq. Las Pleyades",
+      "comuna": "Quilpué",
+      "latitud": -33.0607797,
+      "longitud": -71.4260022,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-058",
+      "nombre": "Marga Marga esq. Puchuncav.I",
+      "comuna": "Quilpué",
+      "latitud": -33.0603533,
+      "longitud": -71.4254798,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101D",
+        "Línea 111",
+        "Línea 113D",
+        "Línea 302"
+      ],
+      "lineas_hospital_directas": [
+        "111"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-059",
+      "nombre": "Ramon Freire esq. Variante Las Rosas",
+      "comuna": "Quilpué",
+      "latitud": -33.042352,
+      "longitud": -71.4276794,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101D",
+        "Línea 103",
+        "Línea 305"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-060",
+      "nombre": "Av. Ramon Freire esq. Pasaje Las Palmas",
+      "comuna": "Quilpué",
+      "latitud": -33.042669,
+      "longitud": -71.4316863,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea C02",
+        "Línea C03",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-061",
+      "nombre": "Ramon Freire esq. Manuel Antonio Matta",
+      "comuna": "Quilpué",
+      "latitud": -33.0436355,
+      "longitud": -71.4346979,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 103"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-062",
+      "nombre": "Av. Ramon Freire esq. Balmaceda",
+      "comuna": "Quilpué",
+      "latitud": -33.0460496,
+      "longitud": -71.4404221,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea C02",
+        "Línea C03",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-063",
+      "nombre": "Mexico esq. Alessandri",
+      "comuna": "Quilpué",
+      "latitud": -33.0615219,
+      "longitud": -71.4441763,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 104"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-064",
+      "nombre": "Cumming esq. Panama",
+      "comuna": "Quilpué",
+      "latitud": -33.0591996,
+      "longitud": -71.4413535,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 104"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-065",
+      "nombre": "Av. Los Carrera esq. Cumming",
+      "comuna": "Quilpué",
+      "latitud": -33.0482883,
+      "longitud": -71.4414996,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 107",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 111",
+        "Línea 112",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 119",
+        "Línea 121",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea C02",
+        "Línea C03",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [
+        "107",
+        "111",
+        "119"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-066",
+      "nombre": "Alcalde Subercaseaux esq. Las Acacias",
+      "comuna": "Quilpué",
+      "latitud": -33.0547407,
+      "longitud": -71.4385116,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 112",
+        "Línea C02",
+        "Línea C03"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-067",
+      "nombre": "Los Zafiros esq. La Plata",
+      "comuna": "Quilpué",
+      "latitud": -33.067243,
+      "longitud": -71.4381665,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea C03"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-068",
+      "nombre": "Av. Los Carrera esq. David Cortes",
+      "comuna": "Quilpué",
+      "latitud": -33.0483807,
+      "longitud": -71.4375538,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 107",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 111",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 119",
+        "Línea 121",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea C02",
+        "Línea C03",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [
+        "107",
+        "111",
+        "119"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-069",
+      "nombre": "Av. Los Carrera esq. Pedro Aguirre Cerda",
+      "comuna": "Quilpué",
+      "latitud": -33.0486628,
+      "longitud": -71.4280936,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 301",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea C02",
+        "Línea C03",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-070",
+      "nombre": "San Martin esq. Samuel Valencia",
+      "comuna": "Quilpué",
+      "latitud": -33.0518023,
+      "longitud": -71.4333552,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 107",
+        "Línea 111",
+        "Línea 119"
+      ],
+      "lineas_hospital_directas": [
+        "107",
+        "111",
+        "119"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-071",
+      "nombre": "Mrga Marga esq. El Arrayan",
+      "comuna": "Quilpué",
+      "latitud": -33.056109,
+      "longitud": -71.4267736,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101D",
+        "Línea 107",
+        "Línea 113D",
+        "Línea 119",
+        "Línea 302"
+      ],
+      "lineas_hospital_directas": [
+        "107",
+        "119"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-072",
+      "nombre": "Pdte. Gabriel Gonzalez Videla esq. Los Tilos",
+      "comuna": "Quilpué",
+      "latitud": -33.0591959,
+      "longitud": -71.4315619,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 111"
+      ],
+      "lineas_hospital_directas": [
+        "111"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-073",
+      "nombre": "Pluton esq. Geminis",
+      "comuna": "Quilpué",
+      "latitud": -33.0610141,
+      "longitud": -71.4277972,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 111"
+      ],
+      "lineas_hospital_directas": [
+        "111"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-074",
+      "nombre": "Nereidas esq. Las Playades",
+      "comuna": "Quilpué",
+      "latitud": -33.0606108,
+      "longitud": -71.426369,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 111"
+      ],
+      "lineas_hospital_directas": [
+        "111"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-075",
+      "nombre": "Freire esq. Manuel Antonio Matta",
+      "comuna": "Quilpué",
+      "latitud": -33.0432859,
+      "longitud": -71.4342659,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea C02",
+        "Línea C03",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-076",
+      "nombre": "Freire esq. El Retiro",
+      "comuna": "Quilpué",
+      "latitud": -33.0442345,
+      "longitud": -71.4364401,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea C02",
+        "Línea C03",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-077",
+      "nombre": "Freire esq. San Martin",
+      "comuna": "Quilpué",
+      "latitud": -33.0426092,
+      "longitud": -71.4309655,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 103"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-078",
+      "nombre": "Diego Portales esq. Claudio Vicuna",
+      "comuna": "Quilpué",
+      "latitud": -33.0473952,
+      "longitud": -71.4423858,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 112",
+        "Línea 113",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 301",
+        "Línea 302",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea C02",
+        "Línea C03",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-079",
+      "nombre": "Irrarazav.Al esq. Anibal Pinto",
+      "comuna": "Quilpué",
+      "latitud": -33.0455153,
+      "longitud": -71.4448941,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 104",
+        "Línea 108",
+        "Línea 117",
+        "Línea 126",
+        "Línea C02",
+        "Línea C03"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-080",
+      "nombre": "El Retiro esq. San Enrique",
+      "comuna": "Quilpué",
+      "latitud": -33.038758,
+      "longitud": -71.4413063,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 117",
+        "Línea 126"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-081",
+      "nombre": "Freire esq. Baden Powell",
+      "comuna": "Quilpué",
+      "latitud": -33.0435655,
+      "longitud": -71.4207836,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 102"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-082",
+      "nombre": "Freire esq. Baden Powell",
+      "comuna": "Quilpué",
+      "latitud": -33.0443686,
+      "longitud": -71.4187817,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 101D",
+        "Línea 301"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-083",
+      "nombre": "Freire esq. Araus",
+      "comuna": "Quilpué",
+      "latitud": -33.0456802,
+      "longitud": -71.413656,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea C02",
+        "Línea C03",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-084",
+      "nombre": "Freire esq. Jose Fuentes",
+      "comuna": "Quilpué",
+      "latitud": -33.0465601,
+      "longitud": -71.4094829,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea C02",
+        "Línea C03",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-085",
+      "nombre": "Freire esq. Colombia",
+      "comuna": "Quilpué",
+      "latitud": -33.0466384,
+      "longitud": -71.406743,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea C02",
+        "Línea C03",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-086",
+      "nombre": "Freire esq. Serena",
+      "comuna": "Quilpué",
+      "latitud": -33.0463339,
+      "longitud": -71.4039598,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 308",
+        "Línea 309",
+        "Línea C03",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-087",
+      "nombre": "Freire esq. San Pedro",
+      "comuna": "Quilpué",
+      "latitud": -33.0460378,
+      "longitud": -71.4018433,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 308",
+        "Línea 309",
+        "Línea C03",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-088",
+      "nombre": "Freire esq. Ojos De Agua",
+      "comuna": "Quilpué",
+      "latitud": -33.0461131,
+      "longitud": -71.3987042,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 308",
+        "Línea 309",
+        "Línea C03",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-089",
+      "nombre": "San Enrique esq. Cardenal Jose Maria Caro",
+      "comuna": "Quilpué",
+      "latitud": -33.0323107,
+      "longitud": -71.4315499,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 126"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-090",
+      "nombre": "Av. Ramon Freire esq. Baden Powell",
+      "comuna": "Quilpué",
+      "latitud": -33.0439899,
+      "longitud": -71.4204483,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 101D",
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 301",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea C02",
+        "Línea C03",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-091",
+      "nombre": "Av. Ramon Freire esq. Baden Powell",
+      "comuna": "Quilpué",
+      "latitud": -33.0436178,
+      "longitud": -71.4206561,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 101D",
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 301",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea C02",
+        "Línea C03",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-092",
+      "nombre": "Ramon Freire esq. Baden Powell",
+      "comuna": "Quilpué",
+      "latitud": -33.044475,
+      "longitud": -71.4180131,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea C02",
+        "Línea C03",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-093",
+      "nombre": "Av. Ramon Freire esq. Araus",
+      "comuna": "Quilpué",
+      "latitud": -33.0460618,
+      "longitud": -71.4130476,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea C02",
+        "Línea C03",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-094",
+      "nombre": "Av. Ramon Freire esq. Jose Uribe",
+      "comuna": "Quilpué",
+      "latitud": -33.0463467,
+      "longitud": -71.4098245,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea C02",
+        "Línea C03",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-095",
+      "nombre": "Av. Ramon Freire esq.  Av. El Belloto",
+      "comuna": "Quilpué",
+      "latitud": -33.0464951,
+      "longitud": -71.4072419,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea C02",
+        "Línea C03",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-096",
+      "nombre": "Av. Ramon Freire esq. Madrid",
+      "comuna": "Quilpué",
+      "latitud": -33.0458462,
+      "longitud": -71.3991725,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 308",
+        "Línea 309",
+        "Línea C03",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-097",
+      "nombre": "Av. Ramon Freire esq. Almirante W Rebolledo",
+      "comuna": "Quilpué",
+      "latitud": -33.0461622,
+      "longitud": -71.4039758,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 308",
+        "Línea 309",
+        "Línea C03",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-098",
+      "nombre": "Av. Ramon Freire esq. Pasaje San Pedro",
+      "comuna": "Quilpué",
+      "latitud": -33.0459147,
+      "longitud": -71.4019658,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 308",
+        "Línea 309",
+        "Línea C03",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-099",
+      "nombre": "Almiranre Grau esq. Teniente Serrano Del Tabique",
+      "comuna": "Quilpué",
+      "latitud": -33.0697082,
+      "longitud": -71.4153486,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 111D"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-100",
+      "nombre": "Av. Del Trabajador esq. Santiago",
+      "comuna": "Quilpué",
+      "latitud": -33.0387949,
+      "longitud": -71.4123323,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 101D"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-101",
+      "nombre": "Mateo De Toro Y Zambrano esq. Av. El Belloto",
+      "comuna": "Quilpué",
+      "latitud": -33.0361253,
+      "longitud": -71.407566,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 101D",
+        "Línea 114",
+        "Línea 301",
+        "Línea C02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-102",
+      "nombre": "Frutillar esq.  Av. El Belloto",
+      "comuna": "Quilpué",
+      "latitud": -33.0318606,
+      "longitud": -71.4073396,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 101D",
+        "Línea 301"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-103",
+      "nombre": "Mateo De Toro Y Zambrano esq. Principal",
+      "comuna": "Quilpué",
+      "latitud": -33.036413,
+      "longitud": -71.4120586,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 101D"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-104",
+      "nombre": "Aviador Acevedo esq. Marinero Fuentealba",
+      "comuna": "Quilpué",
+      "latitud": -33.0421074,
+      "longitud": -71.4097713,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 301"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-105",
+      "nombre": "Santiago esq. Union",
+      "comuna": "Quilpué",
+      "latitud": -33.0379967,
+      "longitud": -71.4014768,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 114",
+        "Línea C02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-106",
+      "nombre": "Av. Industrial esq. Esfuerzo",
+      "comuna": "Quilpué",
+      "latitud": -33.0404662,
+      "longitud": -71.4168299,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 101D",
+        "Línea 301"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-107",
+      "nombre": "Mateo De Toro Y Zambrano esq. Los Cactus",
+      "comuna": "Quilpué",
+      "latitud": -33.0361855,
+      "longitud": -71.4097793,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 101D"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-108",
+      "nombre": "Av. Del Trabajador esq. Aviador Acevedo",
+      "comuna": "Quilpué",
+      "latitud": -33.0391779,
+      "longitud": -71.4125898,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 101D"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-109",
+      "nombre": "Av. Del Trabajador esq. Aviador Acevedo",
+      "comuna": "Quilpué",
+      "latitud": -33.0408866,
+      "longitud": -71.4124652,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 101D"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-110",
+      "nombre": "Aviador Acevedo esq. Marinero Fuentealba",
+      "comuna": "Quilpué",
+      "latitud": -33.0423767,
+      "longitud": -71.4086994,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 301"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-111",
+      "nombre": "Santiago esq. Almirante Gomez Carreno",
+      "comuna": "Quilpué",
+      "latitud": -33.0381595,
+      "longitud": -71.4051067,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 114",
+        "Línea C02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-112",
+      "nombre": "Freire esq. Lo Gamboa",
+      "comuna": "Quilpué",
+      "latitud": -33.0421197,
+      "longitud": -71.4271172,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101",
+        "Línea 101D",
+        "Línea 102",
+        "Línea 103",
+        "Línea 104",
+        "Línea 105",
+        "Línea 106",
+        "Línea 108",
+        "Línea 109",
+        "Línea 110",
+        "Línea 114",
+        "Línea 115",
+        "Línea 121",
+        "Línea 301",
+        "Línea 303",
+        "Línea 304",
+        "Línea 305",
+        "Línea 306",
+        "Línea 307",
+        "Línea 308",
+        "Línea 309",
+        "Línea C02",
+        "Línea C03",
+        "Línea Q02"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-113",
+      "nombre": "Ramon Angel Jara esq. Rio Cachapoal",
+      "comuna": "Quilpué",
+      "latitud": -33.0613695,
+      "longitud": -71.4025363,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 106D",
+        "Línea 112",
+        "Línea 115",
+        "Línea 115D"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-115",
+      "nombre": "Autopista Troncal Sur esq. Marga Marga",
+      "comuna": "Quilpué",
+      "latitud": -33.0648326,
+      "longitud": -71.4218096,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 101D",
+        "Línea 106D",
+        "Línea 107D",
+        "Línea 111",
+        "Línea 111D",
+        "Línea 113D",
+        "Línea 115D",
+        "Línea 302"
+      ],
+      "lineas_hospital_directas": [
+        "111"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-116",
+      "nombre": "Las Barrancas esq. Volcan Ollague",
+      "comuna": "Quilpué",
+      "latitud": -33.0724201,
+      "longitud": -71.4243457,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 111D",
+        "Línea 112",
+        "Línea C02",
+        "Línea C03"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-117",
+      "nombre": "Los Corchos esq. Volcan Tacora",
+      "comuna": "Quilpué",
+      "latitud": -33.0730454,
+      "longitud": -71.4262718,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 111D",
+        "Línea 112"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-118",
+      "nombre": "Cuatro Pinos esq. Pilpilen",
+      "comuna": "Quilpué",
+      "latitud": -33.0685729,
+      "longitud": -71.4263094,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 112"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-119",
+      "nombre": "Volcan Villarica esq. Volcan Irruptunco",
+      "comuna": "Quilpué",
+      "latitud": -33.0720747,
+      "longitud": -71.4257533,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 111",
+        "Línea 111D"
+      ],
+      "lineas_hospital_directas": [
+        "111"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-120",
+      "nombre": "Valle Del Paraiso esq. Almirante Grau",
+      "comuna": "Quilpué",
+      "latitud": -33.0715926,
+      "longitud": -71.4163889,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 111D"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-121",
+      "nombre": "Almirante Grau esq. Del Tabique",
+      "comuna": "Quilpué",
+      "latitud": -33.0696632,
+      "longitud": -71.4154491,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 111D"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-122",
+      "nombre": "Marga Marga esq. Chilectra",
+      "comuna": "Quilpué",
+      "latitud": -33.0685359,
+      "longitud": -71.4156883,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 106D",
+        "Línea 112",
+        "Línea 115D",
+        "Línea 302"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-123",
+      "nombre": "Marga Marga esq. Altos De Marga Marga",
+      "comuna": "Quilpué",
+      "latitud": -33.0671869,
+      "longitud": -71.4183162,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 106D",
+        "Línea 112",
+        "Línea 115D",
+        "Línea 302"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-124",
+      "nombre": "Los Lirios esq. Parinacota",
+      "comuna": "Quilpué",
+      "latitud": -33.0578026,
+      "longitud": -71.4172453,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 107D",
+        "Línea 121"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-125",
+      "nombre": "V Centenario esq. C. Aimara",
+      "comuna": "Quilpué",
+      "latitud": -33.0475096,
+      "longitud": -71.4196666,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 113"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-126",
+      "nombre": "Marga Marga esq. Piedra Lanceta",
+      "comuna": "Quilpué",
+      "latitud": -33.0646852,
+      "longitud": -71.4223956,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 302"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-127",
+      "nombre": "Las Palmas esq. Manquehue",
+      "comuna": "Quilpué",
+      "latitud": -33.0659873,
+      "longitud": -71.4259415,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 111",
+        "Línea 111D",
+        "Línea 112",
+        "Línea C02",
+        "Línea C03"
+      ],
+      "lineas_hospital_directas": [
+        "111"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-128",
+      "nombre": "Las Barrancas esq. Volcan Apagado",
+      "comuna": "Quilpué",
+      "latitud": -33.0692452,
+      "longitud": -71.4227803,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 111D",
+        "Línea 112"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-129",
+      "nombre": "Los Corchos esq. Volcan Guallatire",
+      "comuna": "Quilpué",
+      "latitud": -33.0733701,
+      "longitud": -71.4257241,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 111D",
+        "Línea 112",
+        "Línea C02",
+        "Línea C03"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-130",
+      "nombre": "Cuatro Pinos esq. Retamo",
+      "comuna": "Quilpué",
+      "latitud": -33.0704937,
+      "longitud": -71.4275062,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 112"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-131",
+      "nombre": "Marga Marga esq. Chilectra",
+      "comuna": "Quilpué",
+      "latitud": -33.068692,
+      "longitud": -71.4156844,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 106D",
+        "Línea 115D",
+        "Línea 302"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-132",
+      "nombre": "Los Lirios esq. Las Margaritas",
+      "comuna": "Quilpué",
+      "latitud": -33.0567699,
+      "longitud": -71.4225416,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 107D"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-133",
+      "nombre": "Tierras Rojas esq. El Alba",
+      "comuna": "Quilpué",
+      "latitud": -33.0579207,
+      "longitud": -71.4091501,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 107",
+        "Línea 107D",
+        "Línea 112",
+        "Línea 119"
+      ],
+      "lineas_hospital_directas": [
+        "107",
+        "119"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-134",
+      "nombre": "Volcan Villarica esq. Volcan Maipo",
+      "comuna": "Quilpué",
+      "latitud": -33.0704111,
+      "longitud": -71.4249701,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 111",
+        "Línea 111D"
+      ],
+      "lineas_hospital_directas": [
+        "111"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-135",
+      "nombre": "Volcan Villarica esq. Volcan Lastarria",
+      "comuna": "Quilpué",
+      "latitud": -33.0717964,
+      "longitud": -71.4257633,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 111D",
+        "Línea C02",
+        "Línea C03"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-136",
+      "nombre": "Serena esq. Alto Del Sol",
+      "comuna": "Quilpué",
+      "latitud": -33.055642,
+      "longitud": -71.4061499,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 115",
+        "Línea 121",
+        "Línea 307"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-137",
+      "nombre": "Marga Marga esq. Dos Ote.",
+      "comuna": "Quilpué",
+      "latitud": -33.0678862,
+      "longitud": -71.4176802,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 106D",
+        "Línea 112",
+        "Línea 115D",
+        "Línea 302"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-138",
+      "nombre": "Tierras Rojas esq. Serena",
+      "comuna": "Quilpué",
+      "latitud": -33.0568685,
+      "longitud": -71.4062819,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 107",
+        "Línea 107D",
+        "Línea 112",
+        "Línea 115D",
+        "Línea 119",
+        "Línea 307"
+      ],
+      "lineas_hospital_directas": [
+        "107",
+        "119"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-140",
+      "nombre": "Tierras Rojas esq. La Aguada",
+      "comuna": "Quilpué",
+      "latitud": -33.0589332,
+      "longitud": -71.4128078,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 107D",
+        "Línea 112"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-141",
+      "nombre": "Troncos Viejos esq. Las Vertientes",
+      "comuna": "Quilpué",
+      "latitud": -33.0619147,
+      "longitud": -71.4131097,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 115",
+        "Línea 115D",
+        "Línea 121"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-143",
+      "nombre": "Troncos Viejos esq. El Alba",
+      "comuna": "Quilpué",
+      "latitud": -33.0596774,
+      "longitud": -71.4079604,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 115",
+        "Línea 115D",
+        "Línea 121"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-144",
+      "nombre": "Ramon Angel Jara esq. Georgina",
+      "comuna": "Quilpué",
+      "latitud": -33.0499191,
+      "longitud": -71.4013269,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 113",
+        "Línea 113D"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-145",
+      "nombre": "Serena esq. Tierras Rojas",
+      "comuna": "Quilpué",
+      "latitud": -33.0570807,
+      "longitud": -71.4063691,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 115",
+        "Línea 115D",
+        "Línea 121"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-146",
+      "nombre": "Tierras Rojas esq. Bonanza",
+      "comuna": "Quilpué",
+      "latitud": -33.05714,
+      "longitud": -71.4050025,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 107D",
+        "Línea 112",
+        "Línea 115D",
+        "Línea 307"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-147",
+      "nombre": "Tierraa Rojas esq. 616",
+      "comuna": "Quilpué",
+      "latitud": -33.0591986,
+      "longitud": -71.4113905,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 107",
+        "Línea 107D",
+        "Línea 112",
+        "Línea 119"
+      ],
+      "lineas_hospital_directas": [
+        "107",
+        "119"
+      ],
+      "sirve_hospital_cae": true,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-148",
+      "nombre": "El Ocaso esq. Psje A",
+      "comuna": "Quilpué",
+      "latitud": -33.0567109,
+      "longitud": -71.4114345,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 115",
+        "Línea 115D"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-149",
+      "nombre": "La Aguada esq. Psj 618",
+      "comuna": "Quilpué",
+      "latitud": -33.0598759,
+      "longitud": -71.4136154,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 115",
+        "Línea 115D",
+        "Línea 121"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-150",
+      "nombre": "Troncos Viejos esq. Pje. 808",
+      "comuna": "Quilpué",
+      "latitud": -33.0619719,
+      "longitud": -71.4116835,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 115",
+        "Línea 115D",
+        "Línea 121"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-151",
+      "nombre": "Troncos Viejos esq. Las Lomas",
+      "comuna": "Quilpué",
+      "latitud": -33.0617994,
+      "longitud": -71.4098174,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 115",
+        "Línea 115D",
+        "Línea 121"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-152",
+      "nombre": "Troncos Viejos esq. Las Grietas",
+      "comuna": "Quilpué",
+      "latitud": -33.0603699,
+      "longitud": -71.4086545,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 115",
+        "Línea 115D",
+        "Línea 121"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-153",
+      "nombre": "Troncos Viejos esq. Serena",
+      "comuna": "Quilpué",
+      "latitud": -33.0595193,
+      "longitud": -71.4056597,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 115",
+        "Línea 115D",
+        "Línea 121"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-154",
+      "nombre": "Marga Marga esq. De Los Cielos",
+      "comuna": "Quilpué",
+      "latitud": -33.0698012,
+      "longitud": -71.4115481,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 106D",
+        "Línea 112",
+        "Línea 115D",
+        "Línea 302"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-155",
+      "nombre": "Marga Marga esq. Almirante Gerken",
+      "comuna": "Quilpué",
+      "latitud": -33.0695219,
+      "longitud": -71.4130065,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 106D",
+        "Línea 112",
+        "Línea 115D",
+        "Línea 302"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-156",
+      "nombre": "Los Diamantes esq. Manati",
+      "comuna": "Quilpué",
+      "latitud": -33.0638179,
+      "longitud": -71.433488,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 112",
+        "Línea C02",
+        "Línea C03"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-157",
+      "nombre": "Marga Marga esq. De Los Cielos",
+      "comuna": "Quilpué",
+      "latitud": -33.0700407,
+      "longitud": -71.4114314,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 106D",
+        "Línea 112",
+        "Línea 115D",
+        "Línea 302"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-158",
+      "nombre": "Marga Marga esq. Almirante Gerken",
+      "comuna": "Quilpué",
+      "latitud": -33.0691445,
+      "longitud": -71.4135595,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 106D",
+        "Línea 112",
+        "Línea 115D",
+        "Línea 302"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-159",
+      "nombre": "Marga Marga esq. Proseal",
+      "comuna": "Quilpué",
+      "latitud": -33.0738893,
+      "longitud": -71.4008311,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 302"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    },
+    {
+      "id_parada": "PR-Q-160",
+      "nombre": "Marga Marga esq. Feria Termaquil",
+      "comuna": "Quilpué",
+      "latitud": -33.0805729,
+      "longitud": -71.3955105,
+      "es_punto_seguro": true,
+      "lineas_asociadas": [
+        "Línea 302"
+      ],
+      "lineas_hospital_directas": [],
+      "sirve_hospital_cae": false,
+      "fuente_url": "https://dtpr.gob.cl"
+    }
+  ]
+}

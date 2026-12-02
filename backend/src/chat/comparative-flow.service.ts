@@ -5,8 +5,15 @@ import { TaxisService } from '../transport/taxis/taxis.service';
 import { FormatterService } from '../formatter/formatter.service';
 import { TelegramFormatterService } from '../formatter/telegram-formatter.service';
 
+export type TransportMode = 'microbus' | 'colectivo' | 'radiotaxi';
+export type FlowStep = 'INICIO' | 'ELEGIR_MODALIDAD' | 'PEDIR_UBICACION' | 'FINAL';
+
 export interface UserSessionState {
   destination?: string;
+  selectedMode?: TransportMode;
+  step?: FlowStep;
+  lastLocation?: { latitude: number; longitude: number };
+  originLandmark?: string;
   lastComparativeTimestamp: number;
 }
 
@@ -24,21 +31,68 @@ export class ComparativeFlowService {
     private readonly telegramFormatter: TelegramFormatterService,
   ) {}
 
-  public setSessionDestination(userId: string, destination: string): void {
-    this.userSessions.set(userId, {
-      destination,
-      lastComparativeTimestamp: Date.now(),
-    });
-  }
-
-  public getSessionDestination(userId: string): string | null {
+  private getValidSession(userId: string): UserSessionState | null {
     const session = this.userSessions.get(userId);
     if (!session) return null;
     if (Date.now() - session.lastComparativeTimestamp > this.SESSION_TTL_MS) {
       this.userSessions.delete(userId);
       return null;
     }
-    return session.destination || null;
+    return session;
+  }
+
+  public setSessionDestination(userId: string, destination: string): void {
+    const existing = this.getValidSession(userId);
+    this.userSessions.set(userId, {
+      ...existing,
+      destination,
+      step: 'ELEGIR_MODALIDAD',
+      lastComparativeTimestamp: Date.now(),
+    });
+  }
+
+  public getSessionDestination(userId: string): string | null {
+    return this.getValidSession(userId)?.destination || null;
+  }
+
+  public setSessionMode(userId: string, mode: TransportMode, step: FlowStep = 'PEDIR_UBICACION'): void {
+    const existing = this.getValidSession(userId);
+    this.userSessions.set(userId, {
+      ...existing,
+      selectedMode: mode,
+      step,
+      lastComparativeTimestamp: Date.now(),
+    });
+  }
+
+  public getSessionMode(userId: string): TransportMode | null {
+    return this.getValidSession(userId)?.selectedMode || null;
+  }
+
+  public setSessionLocation(userId: string, latitude: number, longitude: number): void {
+    const existing = this.getValidSession(userId);
+    this.userSessions.set(userId, {
+      ...existing,
+      lastLocation: { latitude, longitude },
+      lastComparativeTimestamp: Date.now(),
+    });
+  }
+
+  public getSessionLocation(userId: string): { latitude: number; longitude: number } | null {
+    return this.getValidSession(userId)?.lastLocation || null;
+  }
+
+  public setSessionOrigin(userId: string, originLandmark: string): void {
+    const existing = this.getValidSession(userId);
+    this.userSessions.set(userId, {
+      ...existing,
+      originLandmark,
+      lastComparativeTimestamp: Date.now(),
+    });
+  }
+
+  public getSessionOrigin(userId: string): string | null {
+    return this.getValidSession(userId)?.originLandmark || null;
   }
 
   public clearSession(userId: string): void {
@@ -60,6 +114,9 @@ export class ComparativeFlowService {
     const lineasMicros = micros.length > 0
       ? micros.map((m) => m.linea).slice(0, 3).join(', ')
       : 'No verificado';
+    const frecuenciaMicros =
+      micros.find((m) => typeof m.frecuencia === 'string' && m.frecuencia.trim().length > 0)?.frecuencia ||
+      'No verificada';
     const lineasColectivos = colectivos.length > 0
       ? colectivos.map((c) => c.numeroLinea).slice(0, 3).join(', ')
       : 'Sin datos verificados';
@@ -72,7 +129,7 @@ export class ComparativeFlowService {
         lineas: lineasMicros,
         tarifaGeneral: 'No verificada',
         tarifaAdultoMayor: 'No verificada',
-        frecuencia: 'No verificada',
+        frecuencia: frecuenciaMicros,
       },
       colectivo: {
         lineas: lineasColectivos,
@@ -116,10 +173,11 @@ export class ComparativeFlowService {
     destination = destination || 'tu destino';
     const clean = rawInput.toLowerCase().trim();
 
-    // Detección de selección
-    const isMicro = clean === '1' || /micro|bus|autobus|sel_micro/i.test(clean);
-    const isColectivo = clean === '2' || /colectivo|sel_col/i.test(clean);
-    const isTaxi = clean === '3' || /taxi|radiotaxi|sel_taxi/i.test(clean);
+    // Detección de selección (números, botones inferiores con emoji, texto libre o callbacks heredados)
+    const cleanNorm = clean.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const isMicro = cleanNorm === '1' || /micro|bus|autobus|sel_micro/i.test(cleanNorm);
+    const isColectivo = cleanNorm === '2' || /colectivo|sel_col/i.test(cleanNorm);
+    const isTaxi = cleanNorm === '3' || /taxi|radiotaxi|sel_taxi/i.test(cleanNorm);
 
     if (isMicro) {
       const routes = await this.rutasService.getRoutesForDestination(destination);
@@ -132,7 +190,7 @@ export class ComparativeFlowService {
           tipo: r.tipo,
           tarifaAdultoMayor: 'No verificada',
           tarifaGeneral: 'No verificada',
-          frecuencia: 'No verificada',
+          frecuencia: r.frecuencia || 'No verificada',
         })),
       );
 

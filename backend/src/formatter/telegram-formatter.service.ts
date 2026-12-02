@@ -209,9 +209,9 @@ export class TelegramFormatterService {
     const nombre = userName ? ` <b>${this.escapeHtml(userName)}</b>` : '';
     const text =
       `👋 ¡Hola${nombre}! Te damos la bienvenida a <b>MoviTech</b>.\n\n` +
-      `Tu asistente de movilidad diseñado especialmente para acompañarte y facilitarte tus viajes en Quilpué.\n\n` +
-      `¿En qué te puedo ayudar hoy?\n` +
-      `Toca uno de los destinos o comparte tu ubicación con el botón de abajo.`;
+      `Tu asistente de movilidad para trasladarte dentro de Quilpué hacia el <b>Hospital CAE de Quilpué</b> (San Martín 1270).\n\n` +
+      `¿Desde dónde viajas hoy?\n` +
+      `Toca el lugar donde te encuentras abajo (Estación, Plaza, Mall, Municipalidad o El Belloto) o comparte tu ubicación GPS.`;
 
     return {
       text,
@@ -270,6 +270,15 @@ export class TelegramFormatterService {
     const titulo = comuna ? comuna.toUpperCase() : 'QUILPUÉ Y VILLA ALEMANA';
     let message = `⏱️ <b>HORARIOS GENERALES DE LÍNEAS - ${titulo}</b>\n`;
     message += `───────────────────────\n\n`;
+
+    if (!lineas || lineas.length === 0) {
+      message += `Aún no hay horarios generales verificados disponibles para esta consulta.\n\n`;
+      message += `💡 <i>Escribe el número de una micro (ej: "Horario Línea 111") para consultar si está en servicio en este momento.</i>`;
+      return {
+        text: message,
+        parse_mode: 'HTML',
+      };
+    }
 
     lineas.forEach((item, idx) => {
       message += `<b>${idx + 1}. 🚌 ${this.escapeHtml(item.linea)}</b> (${this.escapeHtml(item.comuna)})\n`;
@@ -332,28 +341,23 @@ export class TelegramFormatterService {
     text += `💰 Tarifa estimada: <b>${this.escapeHtml(tx.tarifaBase)}</b>\n`;
     text += `📞 Contacta directamente a la central para confirmar disponibilidad.\n\n`;
 
-    text += `👇 <b>Toca una opción para ver detalles. ¿Necesitas algo más?</b>`;
+    text += `👇 <b>Elige uno de los botones fijos de abajo (Microbús, Colectivo o Radio Taxi) o comparte tu ubicación.</b>`;
 
-    const inlineKeyboard = {
-      inline_keyboard: [
-        [
-          { text: '🚌 1. Ver Micros', callback_data: `sel_micro_${destination.substring(0, 20)}` },
-          { text: '🚕 2. Ver Colectivos', callback_data: `sel_col_${destination.substring(0, 20)}` },
-        ],
-        [
-          { text: '🚖 3. Ver Radio Taxis', callback_data: `sel_taxi_${destination.substring(0, 20)}` },
-        ],
-        [
-          { text: '🔄 Otra consulta', callback_data: 'flow_restart' },
-          { text: '✅ Finalizar', callback_data: 'flow_done' },
-        ],
+    const bottomKeyboard = {
+      keyboard: [
+        [{ text: '🚌 Microbús' }, { text: '🚕 Colectivo' }],
+        [{ text: '🚖 Radio Taxi' }],
+        [{ text: '📍 Compartir mi ubicación', request_location: true }],
+        [{ text: '🔄 Otra consulta' }, { text: '✅ Finalizar' }],
       ],
+      resize_keyboard: true,
+      one_time_keyboard: false,
     };
 
     return {
       text,
       parse_mode: 'HTML',
-      reply_markup: inlineKeyboard,
+      reply_markup: bottomKeyboard,
     };
   }
 
@@ -420,8 +424,27 @@ export class TelegramFormatterService {
     text += `🏠 <b>Dirección:</b> ${this.escapeHtml(p.direccion)}\n`;
     text += `🚌 <b>Servicios que pasan por aquí:</b> ${this.escapeHtml(p.lineasAsociadas || 'Microbuses y Colectivos')}\n`;
     text += avisoAmpliado + '\n';
-    text += `🗺️ <a href="${paradaResult.googleMapsDirectionsUrl}">Abrir ruta a pie en Google Maps</a>\n\n`;
-    text += `💡 <i>Tip: Toca el enlace para abrir directamente tu app de mapas con la ruta caminable paso a paso.</i>`;
+    text += `🗺️ <a href="${paradaResult.googleMapsDirectionsUrl}">Abrir ruta a pie en Google Maps</a>\n`;
+
+    if (destination && /hospital|cae/i.test(destination)) {
+      const refParada = `${p?.nombre || ''} ${p?.direccion || ''}`;
+      const vieneDesdeBellotoOLosPinos =
+        /tierras\s+rojas|belloto|las\s+palmas|marga\s+marga|peyronet|los\s+pinos|baquedano|troncos/i.test(
+          refParada,
+        );
+      const paraderoBajada = vieneDesdeBellotoOLosPinos
+        ? 'San Martín esq. Buenos Aires (PR-Q-054)'
+        : 'San Martín esq. Samuel Valencia (PR-Q-070)';
+      const mapsBajadaUrl = vieneDesdeBellotoOLosPinos
+        ? 'https://maps.google.com/?q=-33.0521398,-71.4333503'
+        : 'https://maps.google.com/?q=-33.0518023,-71.4333552';
+
+      text += `\n🏥 <b>Dónde bajarse (Hospital CAE de Quilpué — San Martín 1270):</b>\n`;
+      text += `🚏 <b>${paraderoBajada}</b> (frente al ingreso del hospital)\n`;
+      text += `🗺️ <a href="${mapsBajadaUrl}">Ver paradero de bajada en Google Maps</a>\n`;
+    }
+
+    text += `\n💡 <i>Tip: Toca el enlace para abrir directamente tu app de mapas con la ruta caminable paso a paso.</i>`;
 
     return {
       text,
@@ -441,7 +464,8 @@ export class TelegramFormatterService {
     text += `───────────────────────\n\n`;
     text += `🛡️ <b>${this.escapeHtml(sp.nombre)}</b>\n`;
     text += `📍 <b>Ubicación:</b> ${this.escapeHtml(sp.direccion)} (a ${safePointResult.distanciaMetros}m de ti)\n`;
-    text += `🗺️ <a href="${safePointResult.googleMapsUrl}">Ver punto de encuentro en Google Maps</a>\n\n`;
+    text += `🗺️ <a href="${safePointResult.googleMapsUrl}">Ver punto de encuentro en Google Maps</a>\n`;
+    text += `📌 <i>Puede solicitar el radiotaxi directamente desde este mismo lugar en Quilpué.</i>\n\n`;
     if (taxis.length === 0) {
       text += `Aún no tenemos centrales de radiotaxi con contacto y autorización verificados.\n`;
       return {
@@ -470,6 +494,7 @@ export class TelegramFormatterService {
       distanciaMetros: number;
       radioAmpliado: boolean;
       googleMapsDirectionsUrl: string;
+      frecuencia?: string;
     }>,
     destination: string,
   ): TelegramFormattedResponse {
@@ -494,12 +519,33 @@ export class TelegramFormatterService {
       if (result.radioAmpliado) {
         text += ` (búsqueda ampliada a ${result.distanciaMetros} m)`;
       }
+      if (result.frecuencia) {
+        text += `\n⏱️ Frecuencia: ${this.escapeHtml(result.frecuencia)}`;
+      }
       text += `\n🗺️ <a href="${result.googleMapsDirectionsUrl}">Ver ruta a pie</a>\n`;
       if (result.parada.fuenteUrl) {
         text += `🔎 <a href="${this.escapeHtml(result.parada.fuenteUrl)}">Fuente consultada</a>\n`;
       }
       text += '\n';
     });
+
+    if (/hospital|cae/i.test(destination)) {
+      const primeraParada = `${results[0]?.parada?.nombre || ''} ${results[0]?.parada?.direccion || ''}`;
+      const vieneDesdeBellotoOLosPinos =
+        /tierras\s+rojas|belloto|las\s+palmas|marga\s+marga|peyronet|los\s+pinos|baquedano|troncos/i.test(
+          primeraParada,
+        );
+      const paraderoBajada = vieneDesdeBellotoOLosPinos
+        ? 'San Martín esq. Buenos Aires (PR-Q-054)'
+        : 'San Martín esq. Samuel Valencia (PR-Q-070)';
+      const mapsBajadaUrl = vieneDesdeBellotoOLosPinos
+        ? 'https://maps.google.com/?q=-33.0521398,-71.4333503'
+        : 'https://maps.google.com/?q=-33.0518023,-71.4333552';
+
+      text += `🏥 <b>Dónde bajarse (Hospital CAE de Quilpué — San Martín 1270):</b>\n`;
+      text += `🚏 <b>${paraderoBajada}</b> (frente al ingreso del hospital)\n`;
+      text += `🗺️ <a href="${mapsBajadaUrl}">Ver paradero de bajada en Google Maps</a>\n`;
+    }
 
     return { text, parse_mode: 'HTML' };
   }

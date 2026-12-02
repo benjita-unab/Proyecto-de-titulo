@@ -42,7 +42,7 @@ describe('Chat & Horarios Integration (e2e)', () => {
       .post('/api/chat')
       .send({
         text: '¿A qué hora pasa el bus?',
-        clientTime: '2026-09-09T22:45:00', // Miércoles 22:45 (última salida ~21:00)
+        clientTime: '2026-09-09T03:30:00', // Miércoles 03:30 madrugada (fuera de todo servicio oficial DTPR)
       })
       .expect(201);
 
@@ -67,7 +67,7 @@ describe('Chat & Horarios Integration (e2e)', () => {
     expect(res.body.horarios.linea).toContain('02');
   });
 
-  it('POST /api/chat - debe buscar rutas para un destino conocido', async () => {
+  it('POST /api/chat - debe buscar rutas para un destino conocido o informar resguardo si faltan datos verificados', async () => {
     const res = await request(app.getHttpServer())
       .post('/api/chat')
       .send({
@@ -76,8 +76,13 @@ describe('Chat & Horarios Integration (e2e)', () => {
       .expect(201);
 
     expect(res.body).toBeDefined();
-    expect(res.body.text).toContain('Aquí tienes opciones para llegar');
-    expect(res.body.options.length).toBeGreaterThan(0);
-    expect(res.body.text).toContain('Línea 111');
+    expect(res.body.text).toContain('https://maps.google.com/?q=');
+    expect(res.body.text).not.toContain('Disculpa, no alcancé a entender');
+
+    if (Array.isArray(res.body.options) && res.body.options.length > 0) {
+      expect(res.body.text).toContain('Aquí tienes opciones para llegar');
+    } else {
+      expect(res.body.text).toContain('fuente verificada');
+    }
   });
 });

@@ -98,6 +98,7 @@ export class DatabaseManagerService implements OnModuleInit {
         const queryPromise = supabaseQueryFn(this.supabase);
         const timeoutPromise = new Promise<{ data: null; error: any }>((resolve) => {
           timeoutId = setTimeout(() => resolve({ data: null, error: new Error('Supabase Query Timeout') }), 2000);
+          timeoutId.unref?.();
         });
 
         const { data, error } = (await Promise.race([queryPromise, timeoutPromise])) as any;

@@ -18,6 +18,13 @@ import { HaversineService } from '../transport/geo/haversine.service';
 import { ComparativeFlowService } from '../chat/comparative-flow.service';
 import { GeminiService } from '../nlp/gemini.service';
 import { MqttService } from '../mqtt/mqtt.service';
+import { CATALOGO_COLECTIVOS_QUILPUE } from '../scripts/poblar-colectivos';
+import {
+  buildPrecalculatedSingleStopForCoords,
+  buildPrecalculatedStopsForCoords,
+  detectPrecalculatedHitoByCoords,
+  findPrecalculatedHitoByName,
+} from '../transport/geo/hitos-precalculados-quilpue';
 
 type MovitechKeyboardButton = { text: string; request_location?: boolean };
 
@@ -26,8 +33,9 @@ export function createMovitechKeyboard(
 ) {
   const keyboard: MovitechKeyboardButton[][] = [
     [{ text: '📍 Compartir mi ubicación', request_location: true }],
-    [{ text: '🏥 Hospital de Quilpué' }, { text: '🏛️ Plaza de Quilpué' }],
-    [{ text: '🚉 Estación Quilpué' }, { text: '🎪 Feria El Belloto' }],
+    [{ text: '🚉 Estación Quilpué' }, { text: '🏛️ Plaza de Quilpué' }],
+    [{ text: '🏬 Mall de Quilpué' }, { text: '🏢 Municipalidad de Quilpué' }],
+    [{ text: '📍 El Belloto' }, { text: '🏥 Hospital de Quilpué' }],
     [{ text: '🚕 Ver Radio Taxis Quilpué' }],
   ];
 
@@ -44,11 +52,60 @@ export function createMovitechKeyboard(
 
 export const TECLADO_MOVITECH_TELEGRAM = createMovitechKeyboard();
 
-const FLOW_CONTROLS_INLINE_MARKUP = {
-  inline_keyboard: [[
-    { text: '🔄 Otra consulta', callback_data: 'flow_restart' },
-    { text: '✅ Finalizar', callback_data: 'flow_done' },
-  ]],
+/**
+ * Teclado inferior fijo del paso 2 (HU #7): elección de modalidad tras indicar destino.
+ * Reemplaza los antiguos botones inline repetidos dentro de cada mensaje.
+ */
+export const TECLADO_MODALIDAD_TELEGRAM = {
+  keyboard: [
+    [{ text: '🚌 Microbús' }, { text: '🚕 Colectivo' }],
+    [{ text: '🚖 Radio Taxi' }],
+    [{ text: '📍 Compartir mi ubicación', request_location: true }],
+    [{ text: '🔄 Otra consulta' }, { text: '✅ Finalizar' }],
+  ],
+  resize_keyboard: true,
+  one_time_keyboard: false,
+};
+
+/**
+ * Teclado inferior fijo del paso 3 (HU #7): solicitud de GPS tras elegir Microbús,
+ * con alternativa explícita para consultar sin compartir ubicación.
+ */
+export const TECLADO_PEDIR_UBICACION_TELEGRAM = {
+  keyboard: [
+    [{ text: '📍 Compartir mi ubicación', request_location: true }],
+    [{ text: '📋 Ver sin ubicación' }],
+    [{ text: '🔄 Otra consulta' }, { text: '✅ Finalizar' }],
+  ],
+  resize_keyboard: true,
+  one_time_keyboard: false,
+};
+
+/**
+ * Teclado inferior fijo del paso final (HU #7): cierre o cambio rápido de modalidad.
+ */
+export const TECLADO_FINAL_TELEGRAM = {
+  keyboard: [
+    [{ text: '🚌 Microbús' }, { text: '🚕 Colectivo' }, { text: '🚖 Radio Taxi' }],
+    [{ text: '📍 Compartir mi ubicación', request_location: true }],
+    [{ text: '🔄 Otra consulta' }, { text: '✅ Finalizar' }],
+  ],
+  resize_keyboard: true,
+  one_time_keyboard: false,
+};
+
+/**
+ * Teclado inferior cuando la ubicación ya fue proporcionada (por botón de ubicación
+ * predefinida o GPS compartido): oculta los botones de ubicación y muestra solo las
+ * 3 modalidades (Microbús, Colectivo, Radio Taxi) y los botones de control.
+ */
+export const TECLADO_MODO_CON_UBICACION_TELEGRAM = {
+  keyboard: [
+    [{ text: '🚌 Microbús' }, { text: '🚕 Colectivo' }, { text: '🚖 Radio Taxi' }],
+    [{ text: '🔄 Otra consulta' }, { text: '✅ Finalizar' }],
+  ],
+  resize_keyboard: true,
+  one_time_keyboard: false,
 };
 
 @Injectable()
@@ -318,7 +375,7 @@ export class TelegramService {
             parsed.chatId,
             selection.telegram.text,
             (selection.telegram.parse_mode as any) || 'HTML',
-            (selection.telegram as any).reply_markup || FLOW_CONTROLS_INLINE_MARKUP,
+            TECLADO_FINAL_TELEGRAM,
           );
           return {
             processed: true,
@@ -343,52 +400,182 @@ export class TelegramService {
         return { processed: true, chatId: parsed.chatId, sent };
       }
 
-      const PLAZA_QLP_LAT = -33.0480;
-      const PLAZA_QLP_LNG = -71.4425;
-      const distAlCentro = this.haversineService.calculateDistance(latitude, longitude, PLAZA_QLP_LAT, PLAZA_QLP_LNG);
-      if (distAlCentro > 4000) {
+      // Cobertura oficial verificada en Provincia de Marga Marga (Quilpué, Villa Alemana, Limache y Olmué)
+      const MARGA_MARGA_LAT = -33.0430;
+      const MARGA_MARGA_LNG = -71.3740;
+      const distAMargaMarga = this.haversineService.calculateDistance(
+        latitude,
+        longitude,
+        MARGA_MARGA_LAT,
+        MARGA_MARGA_LNG,
+      );
+      if (distAMargaMarga > 30000) {
         const sent = await this.sendMessage(
           parsed.chatId,
           `📍 Recibimos tu ubicación y la mantendremos tal como la compartiste.\n\n` +
-            `Aún no contamos con paraderos verificados para esta zona. ` +
-            `Elige un destino para consultar información general, o inténtalo más tarde.`,
+          `Aún no contamos con paraderos verificados para esta zona (cobertura actual: Quilpué, Villa Alemana, Limache y Olmué). ` +
+          `Elige un destino para consultar información general, o inténtalo más tarde.`,
           'HTML',
           TECLADO_MOVITECH_TELEGRAM,
         );
         return { processed: true, chatId: parsed.chatId, sent };
       }
 
-      const pendingDest = this.comparativeFlowService?.getSessionDestination(parsed.chatId.toString()) || undefined;
-      const hospitalDestination = pendingDest?.toLowerCase().includes('hospital');
-      const nearbyResults = hospitalDestination
-        ? await this.haversineService.findClosestStops(latitude, longitude, {
-            lineasPermitidas: (await this.rutasService?.getRoutesForDestination('Hospital de Quilpué') || [])
-              .map((route) => route.linea),
+      this.comparativeFlowService?.setSessionLocation?.(
+        parsed.chatId.toString(),
+        latitude,
+        longitude,
+      );
+      let pendingDest = this.comparativeFlowService?.getSessionDestination(parsed.chatId.toString()) || undefined;
+      if (!pendingDest) {
+        this.comparativeFlowService?.setSessionDestination?.(
+          parsed.chatId.toString(),
+          'Hospital de Quilpué',
+        );
+      }
+      const selectedMode = this.comparativeFlowService?.getSessionMode?.(parsed.chatId.toString()) || undefined;
+      const hospitalDestination = !pendingDest || pendingDest.toLowerCase().includes('hospital');
+      const hitoCercano = detectPrecalculatedHitoByCoords(latitude, longitude, 350);
+      const prefijoHito = hitoCercano
+        ? `📌 <i>Sector detectado: <b>${this.telegramFormatter.escapeHtml(hitoCercano.hito.nombre)}</b> (Quilpué)</i>\n\n`
+        : '';
+
+      if (selectedMode === 'radiotaxi' && this.taxisService) {
+        let safePoint = null;
+        try {
+          safePoint =
+            (await this.haversineService.findClosestStop(latitude, longitude, {
+              soloPuntosSeguros: true,
+              comuna: 'Quilpué',
+            })) ||
+            (await this.haversineService.findClosestStop(latitude, longitude, {
+              radioInicialMetros: 500,
+              comuna: 'Quilpué',
+            }));
+        } catch (err: any) {
+          this.logger.warn(`[Plan Emergencia GPS] Error en Haversine radiotaxi: ${err.message}`);
+        }
+        if (!safePoint) {
+          safePoint = buildPrecalculatedSingleStopForCoords(latitude, longitude)?.stop || null;
+        }
+        const taxis = await this.taxisService.getCentralesRadioTaxi('Quilpué');
+        const formattedTaxi = safePoint
+          ? this.telegramFormatter.formatRadioTaxiWithSafePoint(safePoint, taxis)
+          : this.telegramFormatter.formatRadioTaxisResponse(taxis, 'Quilpué');
+        const sent = await this.sendMessage(
+          parsed.chatId,
+          `${prefijoHito}${formattedTaxi.text}`,
+          'HTML',
+          TECLADO_MODO_CON_UBICACION_TELEGRAM,
+        );
+        return { processed: true, chatId: parsed.chatId, sent };
+      }
+
+      if (selectedMode === 'colectivo') {
+        let closestQuilpue = null;
+        try {
+          closestQuilpue = await this.haversineService.findClosestStop(latitude, longitude, {
             radioInicialMetros: 500,
-            maxResultados: 3,
-          })
-        : [];
-      const closest = hospitalDestination
-        ? null
-        : await this.haversineService.findClosestStop(latitude, longitude, {
-            radioInicialMetros: 500,
+            comuna: 'Quilpué',
           });
-      const formatted = hospitalDestination
-        ? this.telegramFormatter.formatNearbyStopsResponse(
+        } catch (err: any) {
+          this.logger.warn(`[Plan Emergencia GPS] Error en Haversine colectivo: ${err.message}`);
+        }
+        if (!closestQuilpue) {
+          closestQuilpue = buildPrecalculatedSingleStopForCoords(latitude, longitude)?.stop || null;
+        }
+        const colectivoText = this.buildColectivosQuilpueMessage(
+          pendingDest || 'Hospital CAE de Quilpué',
+          closestQuilpue,
+        );
+        const sent = await this.sendMessage(
+          parsed.chatId,
+          `${prefijoHito}${colectivoText}`,
+          'HTML',
+          TECLADO_MODO_CON_UBICACION_TELEGRAM,
+        );
+        return { processed: true, chatId: parsed.chatId, sent };
+      }
+
+      let destinationRoutes: any[] = [];
+      if (hospitalDestination && this.rutasService) {
+        try {
+          destinationRoutes = (await this.rutasService.getRoutesForDestination('Hospital de Quilpué')) || [];
+        } catch (err: any) {
+          this.logger.warn(`[Plan Emergencia GPS] Error consultando rutas Hospital: ${err.message}`);
+        }
+      }
+      const freqByLinea = new Map<string, string>();
+      for (const route of destinationRoutes) {
+        if (route.frecuencia) {
+          freqByLinea.set(route.linea.toLowerCase(), route.frecuencia);
+        }
+      }
+
+      const useHospitalDirectStops = hospitalDestination && destinationRoutes.length > 0;
+      let nearbyResults: Array<any> = [];
+      if (useHospitalDirectStops) {
+        try {
+          nearbyResults = (
+            await this.haversineService.findClosestStops(latitude, longitude, {
+              lineasPermitidas: destinationRoutes.map((route) => route.linea),
+              radioInicialMetros: 500,
+              maxResultados: 3,
+              comuna: 'Quilpué',
+            })
+          ).map((r) => ({
+            ...r,
+            frecuencia: freqByLinea.get((r.parada.lineasAsociadas || '').toLowerCase()),
+          }));
+        } catch (err: any) {
+          this.logger.warn(`[Plan Emergencia GPS] Error en Haversine microbús: ${err.message}`);
+        }
+      }
+
+      let closest = null;
+      if (!useHospitalDirectStops) {
+        try {
+          closest = await this.haversineService.findClosestStop(latitude, longitude, {
+            radioInicialMetros: 500,
+            comuna: 'Quilpué',
+          });
+        } catch (err: any) {
+          this.logger.warn(`[Plan Emergencia GPS] Error en Haversine general: ${err.message}`);
+        }
+      }
+
+      // Plan de emergencia precalculado (Estación, Plaza, Mall, Municipalidad, El Belloto, Los Pinos)
+      // si Supabase falla o no devuelve paradas verificadas para el Hospital CAE
+      let usandoPlanEmergencia = false;
+      if (hospitalDestination && nearbyResults.length === 0 && !closest) {
+        const precalc = buildPrecalculatedStopsForCoords(latitude, longitude);
+        if (precalc && precalc.stops.length > 0) {
+          nearbyResults = precalc.stops;
+          usandoPlanEmergencia = true;
+          this.logger.log(
+            `[Plan Emergencia GPS] Activado respaldo precalculado para hito "${precalc.hito.nombre}" (${precalc.hito.paradaPrincipal.idParada}).`,
+          );
+        }
+      }
+
+      const formatted =
+        useHospitalDirectStops || usandoPlanEmergencia
+          ? this.telegramFormatter.formatNearbyStopsResponse(
             nearbyResults,
-            pendingDest || 'Hospital de Quilpué',
+            pendingDest || 'Hospital CAE de Quilpué',
           )
-        : closest
-          ? this.telegramFormatter.formatNearbyStopResponse(closest, pendingDest)
-          : {
-              text: 'Aún no hay paraderos verificados disponibles para esta ubicación. No cambiaremos ni estimaremos tu ubicación.',
+          : closest
+            ? this.telegramFormatter.formatNearbyStopResponse(closest, pendingDest)
+            : {
+              text: 'Aún no hay paraderos verificados de la comuna de Quilpué disponibles para esta ubicación. No cambiaremos ni estimaremos tu ubicación.',
               parse_mode: 'HTML' as const,
             };
+      const nextKeyboard = TECLADO_MODO_CON_UBICACION_TELEGRAM;
       const sent = await this.sendMessage(
         parsed.chatId,
-        formatted.text,
+        `${prefijoHito}${formatted.text}`,
         'HTML',
-        TECLADO_MOVITECH_TELEGRAM,
+        nextKeyboard,
       );
       return { processed: true, chatId: parsed.chatId, sent };
     }
@@ -440,71 +627,319 @@ export class TelegramService {
     let replyMarkup: any = undefined;
 
     // Disparar de inmediato la animación "MoviTech está escribiendo..." para mejorar la percepción de velocidad
-    this.sendChatAction(chatId, 'typing').catch(() => {});
+    this.sendChatAction(chatId, 'typing').catch(() => { });
 
-    // 0. Detección de selección interactiva directa por texto (ej: "1", "2", "3", "micro", "colectivo", "taxi", "sel_micro...")
-    if (this.comparativeFlowService && /^(1|2|3|micro|colectivo|taxi|opt_|sel_)/i.test(text.trim())) {
-      const selection = await this.comparativeFlowService.processSelection(
-        chatId.toString(),
-        text.trim(),
-      );
+    const trimmed = text.trim();
+    const detectedOrigin =
+      this.nlpService && typeof this.nlpService.extractContextHints === 'function'
+        ? this.nlpService.extractContextHints(trimmed).origenReferencia
+        : null;
+    if (detectedOrigin) {
+      this.comparativeFlowService?.setSessionOrigin?.(chatId.toString(), detectedOrigin);
+    }
+
+    // 0A. Botones fijos de control del flujo en el teclado inferior (HU #7)
+    if (trimmed === '🔄 Otra consulta') {
+      this.comparativeFlowService?.clearSession(chatId.toString());
+      const welcome = this.telegramFormatter?.formatWelcomeMessage(senderName)
+        || { text: '¡Hola! Elige un destino abajo o comparte tu ubicación.' };
+      replyText = welcome.text;
+      parseMode = 'HTML';
+      replyMarkup = TECLADO_MOVITECH_TELEGRAM;
+      detectedIntent = 'ReiniciarFlujo';
+    } else if (trimmed === '✅ Finalizar') {
+      this.comparativeFlowService?.clearSession(chatId.toString());
+      replyText =
+        '✅ <b>Gracias por usar MoviTech.</b>\n\n' +
+        'Cuando necesites otro recorrido, elige un destino en los botones de abajo, escribe tu consulta o envíame una nota de voz.';
+      parseMode = 'HTML';
+      replyMarkup = TECLADO_MOVITECH_TELEGRAM;
+      detectedIntent = 'FinalizarFlujo';
+    } else if (trimmed === '📋 Ver sin ubicación' && this.comparativeFlowService) {
+      const selection = await this.comparativeFlowService.processSelection(chatId.toString(), '1');
       if (selection && selection.telegram) {
-        replyText = selection.telegram.text;
+        const savedOrigin = this.comparativeFlowService.getSessionOrigin?.(chatId.toString());
+        const hitoRef = findPrecalculatedHitoByName(savedOrigin);
+        const bloqueHito = hitoRef
+          ? `\n\n🚏 <b>Paradero recomendado desde ${this.telegramFormatter ? this.telegramFormatter.escapeHtml(hitoRef.nombre) : hitoRef.nombre}:</b>\n` +
+            `📍 ${this.telegramFormatter ? this.telegramFormatter.escapeHtml(hitoRef.paradaPrincipal.nombre) : hitoRef.paradaPrincipal.nombre} (${hitoRef.paradaPrincipal.lineas.map((l) => l.linea).join(', ')})\n` +
+            `🗺️ <a href="https://maps.google.com/?q=${hitoRef.paradaPrincipal.latitud},${hitoRef.paradaPrincipal.longitud}">Ver paradero de subida en Google Maps</a>\n` +
+            `🏥 <b>Bajada:</b> ${hitoRef.paradaBajadaHospital.nombre} · <a href="https://maps.google.com/?q=${hitoRef.paradaBajadaHospital.latitud},${hitoRef.paradaBajadaHospital.longitud}">Ver en Maps</a>`
+          : '';
+        replyText =
+          selection.telegram.text +
+          bloqueHito +
+          '\n\n<i>📍 Si después deseas conocer tu paradero más cercano, toca <b>"📍 Compartir mi ubicación"</b> abajo.</i>';
         parseMode = (selection.telegram.parse_mode as any) || 'HTML';
-        replyMarkup = (selection.telegram as any).reply_markup;
+        replyMarkup = TECLADO_FINAL_TELEGRAM;
         detectedIntent = 'Seleccionar Transporte';
+      }
+    } else if (
+      this.comparativeFlowService &&
+      (trimmed === '🚌 Microbús' ||
+        trimmed === '🚕 Colectivo' ||
+        trimmed === '🚖 Radio Taxi' ||
+        /^(1|2|3|micro|colectivo|taxi|opt_|sel_)/i.test(trimmed))
+    ) {
+      const pendingDest =
+        this.comparativeFlowService.getSessionDestination?.(chatId.toString()) ||
+        'Hospital de Quilpué';
+      const savedLoc = this.comparativeFlowService.getSessionLocation?.(chatId.toString()) || null;
+
+      if (trimmed === '🚌 Microbús' && pendingDest && !savedLoc) {
+        // Paso guiado HU #7 / HU #8: tras elegir Microbús, pedir ubicación en el teclado inferior
+        this.comparativeFlowService.setSessionMode?.(chatId.toString(), 'microbus', 'PEDIR_UBICACION');
+        const destRoutes = (await this.rutasService?.getRoutesForDestination(pendingDest)) || [];
+        const lineasTexto =
+          destRoutes.length > 0
+            ? `\n🚌 <b>Líneas verificadas:</b> ${destRoutes.map((r) => r.linea).slice(0, 4).join(', ')}\n`
+            : '';
+        replyText =
+          `Perfecto 👍 Elegiste <b>Microbús</b> hacia <b>${this.telegramFormatter ? this.telegramFormatter.escapeHtml(pendingDest) : pendingDest}</b>.${lineasTexto}\n` +
+          `Ahora toca el botón <b>📍 Compartir mi ubicación</b> abajo para calcular con GPS la parada más cercana de la línea que pasa directo por tu destino.\n\n` +
+          `<i>Si prefieres no compartir tu ubicación, toca <b>📋 Ver sin ubicación</b> abajo.</i>`;
+        parseMode = 'HTML';
+        replyMarkup = TECLADO_PEDIR_UBICACION_TELEGRAM;
+        detectedIntent = 'SolicitarUbicacion';
+      } else if (trimmed === '🚌 Microbús' && pendingDest && savedLoc && this.haversineService && this.telegramFormatter) {
+        this.comparativeFlowService.setSessionMode?.(chatId.toString(), 'microbus', 'FINAL');
+        let destRoutes: any[] = [];
+        try {
+          destRoutes = (await this.rutasService?.getRoutesForDestination(pendingDest)) || [];
+        } catch (err: any) {
+          this.logger.warn(`[Plan Emergencia] Error consultando rutas Microbús: ${err.message}`);
+        }
+        const freqByLinea = new Map<string, string>();
+        for (const r of destRoutes) {
+          if (r.frecuencia) freqByLinea.set(r.linea.toLowerCase(), r.frecuencia);
+        }
+        let nearby: Array<any> = [];
+        if (destRoutes.length > 0) {
+          try {
+            nearby = (
+              await this.haversineService.findClosestStops(savedLoc.latitude, savedLoc.longitude, {
+                lineasPermitidas: destRoutes.map((r) => r.linea),
+                radioInicialMetros: 500,
+                maxResultados: 3,
+                comuna: 'Quilpué',
+              })
+            ).map((r) => ({
+              ...r,
+              frecuencia: freqByLinea.get((r.parada.lineasAsociadas || '').toLowerCase()),
+            }));
+          } catch (err: any) {
+            this.logger.warn(`[Plan Emergencia] Error en Haversine Microbús: ${err.message}`);
+          }
+        }
+        if (nearby.length === 0 && /hospital|cae/i.test(pendingDest)) {
+          nearby = buildPrecalculatedStopsForCoords(savedLoc.latitude, savedLoc.longitude)?.stops || [];
+        }
+        const formatted = this.telegramFormatter.formatNearbyStopsResponse(nearby, pendingDest);
+        replyText = formatted.text;
+        parseMode = 'HTML';
+        replyMarkup = TECLADO_MODO_CON_UBICACION_TELEGRAM;
+        detectedIntent = 'Seleccionar Transporte';
+      } else if (trimmed === '🚕 Colectivo') {
+        this.comparativeFlowService.setSessionMode?.(chatId.toString(), 'colectivo', 'FINAL');
+        let closestQuilpue = null;
+        if (savedLoc && this.haversineService) {
+          try {
+            closestQuilpue = await this.haversineService.findClosestStop(savedLoc.latitude, savedLoc.longitude, {
+              radioInicialMetros: 500,
+              comuna: 'Quilpué',
+            });
+          } catch {
+            closestQuilpue = null;
+          }
+          if (!closestQuilpue) {
+            closestQuilpue = buildPrecalculatedSingleStopForCoords(savedLoc.latitude, savedLoc.longitude)?.stop || null;
+          }
+        }
+        replyText = this.buildColectivosQuilpueMessage(
+          pendingDest || 'Hospital CAE de Quilpué',
+          closestQuilpue,
+        );
+        parseMode = 'HTML';
+        replyMarkup = savedLoc ? TECLADO_MODO_CON_UBICACION_TELEGRAM : TECLADO_FINAL_TELEGRAM;
+        detectedIntent = 'Seleccionar Transporte';
+      } else if (trimmed === '🚖 Radio Taxi' && this.taxisService && this.telegramFormatter) {
+        this.comparativeFlowService.setSessionMode?.(chatId.toString(), 'radiotaxi', 'FINAL');
+        const taxis = await this.taxisService.getCentralesRadioTaxi('Quilpué');
+        let safePoint = null;
+        if (savedLoc && this.haversineService) {
+          try {
+            safePoint =
+              (await this.haversineService.findClosestStop(savedLoc.latitude, savedLoc.longitude, {
+                soloPuntosSeguros: true,
+                comuna: 'Quilpué',
+              })) ||
+              (await this.haversineService.findClosestStop(savedLoc.latitude, savedLoc.longitude, {
+                radioInicialMetros: 500,
+                comuna: 'Quilpué',
+              }));
+          } catch {
+            safePoint = null;
+          }
+          if (!safePoint) {
+            safePoint = buildPrecalculatedSingleStopForCoords(savedLoc.latitude, savedLoc.longitude)?.stop || null;
+          }
+        }
+        if (safePoint) {
+          replyText = this.telegramFormatter.formatRadioTaxiWithSafePoint(safePoint, taxis).text;
+        } else {
+          replyText =
+            this.telegramFormatter.formatRadioTaxisResponse(taxis, 'Quilpué').text +
+            `\n\n📌 <i>Puede llamar directamente desde el mismo lugar donde se encuentra en Quilpué (o tocar <b>📍 Compartir mi ubicación</b> abajo para ver su paradero de referencia más cercano).</i>`;
+        }
+        parseMode = 'HTML';
+        replyMarkup = savedLoc ? TECLADO_MODO_CON_UBICACION_TELEGRAM : TECLADO_FINAL_TELEGRAM;
+        detectedIntent = 'Seleccionar Transporte';
+      } else {
+        const selection = await this.comparativeFlowService.processSelection(
+          chatId.toString(),
+          trimmed,
+        );
+        if (selection && selection.telegram) {
+          this.comparativeFlowService.setSessionMode?.(
+            chatId.toString(),
+            selection.selectedType as any,
+            'FINAL',
+          );
+          replyText = selection.telegram.text;
+          parseMode = (selection.telegram.parse_mode as any) || 'HTML';
+          replyMarkup = TECLADO_FINAL_TELEGRAM;
+          detectedIntent = 'Seleccionar Transporte';
+        }
+      }
+    }
+
+    // 0B. Botones de ubicación predefinida dentro de Quilpué hacia Hospital CAE de Quilpué
+    // Actúan exactamente igual que compartir la ubicación GPS desde ese hito, ocultando luego
+    // los botones de ubicación y mostrando directamente Microbús / Colectivo / Radio Taxi.
+    const PREDEFINED_LOCATION_BUTTONS: Record<string, string> = {
+      '🚉 Estación Quilpué': 'Estación Quilpué',
+      '🏛️ Plaza de Quilpué': 'Plaza de Quilpué',
+      '🏬 Mall de Quilpué': 'Mall de Quilpué',
+      '🏢 Municipalidad de Quilpué': 'Municipalidad de Quilpué',
+      '📍 El Belloto': 'El Belloto (Quilpué)',
+    };
+
+    const predefinedHitoName = PREDEFINED_LOCATION_BUTTONS[trimmed];
+    if (!replyText && predefinedHitoName) {
+      const hito = findPrecalculatedHitoByName(predefinedHitoName);
+      if (hito) {
+        this.comparativeFlowService?.setSessionDestination?.(chatId.toString(), 'Hospital de Quilpué');
+        this.comparativeFlowService?.setSessionLocation?.(chatId.toString(), hito.latitud, hito.longitud);
+        this.comparativeFlowService?.setSessionOrigin?.(chatId.toString(), hito.nombre);
+
+        let destRoutes: any[] = [];
+        if (this.rutasService) {
+          try {
+            destRoutes = (await this.rutasService.getRoutesForDestination('Hospital de Quilpué')) || [];
+          } catch (err: any) {
+            this.logger.warn(`[Ubicación Predefinida] Error consultando rutas Hospital: ${err.message}`);
+          }
+        }
+        const freqByLinea = new Map<string, string>();
+        for (const r of destRoutes) {
+          if (r.frecuencia) freqByLinea.set(r.linea.toLowerCase(), r.frecuencia);
+        }
+
+        let nearby: Array<any> = [];
+        if (this.haversineService && destRoutes.length > 0) {
+          try {
+            nearby = (
+              await this.haversineService.findClosestStops(hito.latitud, hito.longitud, {
+                lineasPermitidas: destRoutes.map((r) => r.linea),
+                radioInicialMetros: 500,
+                maxResultados: 3,
+                comuna: 'Quilpué',
+              })
+            ).map((r) => ({
+              ...r,
+              frecuencia: freqByLinea.get((r.parada.lineasAsociadas || '').toLowerCase()),
+            }));
+          } catch (err: any) {
+            this.logger.warn(`[Ubicación Predefinida] Error en Haversine (${hito.nombre}): ${err.message}`);
+          }
+        }
+
+        if (nearby.length === 0) {
+          nearby = buildPrecalculatedStopsForCoords(hito.latitud, hito.longitud)?.stops || [];
+        }
+
+        const formatted = this.telegramFormatter
+          ? this.telegramFormatter.formatNearbyStopsResponse(nearby, 'Hospital de Quilpué')
+          : {
+              text: `📍 Paraderos hacia Hospital CAE de Quilpué desde ${hito.nombre}: ${hito.paradaPrincipal.nombre}`,
+              parse_mode: 'HTML' as const,
+            };
+        const hitoSafe = this.telegramFormatter ? this.telegramFormatter.escapeHtml(hito.nombre) : hito.nombre;
+
+        replyText =
+          `📍 <b>Ubicación seleccionada: ${hitoSafe} (Quilpué)</b>\n` +
+          `🏥 <i>Destino: Hospital CAE de Quilpué (San Martín 1270)</i>\n\n` +
+          `${formatted.text}\n` +
+          `👇 <i>Elija abajo si desea ver <b>Microbús</b>, <b>Colectivo</b> o <b>Radio Taxi</b> desde esta ubicación.</i>`;
+        parseMode = 'HTML';
+        replyMarkup = TECLADO_MODO_CON_UBICACION_TELEGRAM;
+        detectedIntent = 'UbicacionPredefinida';
       }
     }
 
     // 1. Detección de botones rápidos del teclado inferior (solo texto idéntico a los botones)
-    const trimmed = text.trim();
     let quickDestination: string | null = null;
     let quickIntent: string | null = null;
 
-    if (trimmed === '🏥 Hospital de Quilpué' || trimmed.toLowerCase() === 'hospital de quilpue' || trimmed.toLowerCase() === 'hospital de quilpué') {
-      quickDestination = 'Hospital de Quilpué';
-      quickIntent = 'Buscar Ruta';
-    } else if (trimmed === '🏛️ Plaza de Quilpué' || trimmed.toLowerCase() === 'plaza de quilpue' || trimmed.toLowerCase() === 'plaza de quilpué') {
-      quickDestination = 'Plaza de Quilpué';
-      quickIntent = 'Buscar Ruta';
-    } else if (trimmed === '🚉 Estación Quilpué' || trimmed.toLowerCase() === 'estacion quilpue' || trimmed.toLowerCase() === 'estación quilpué') {
-      quickDestination = 'Estación Metro Quilpué';
-      quickIntent = 'Buscar Ruta';
-    } else if (trimmed === '🎪 Feria El Belloto' || trimmed.toLowerCase() === 'feria el belloto') {
-      quickDestination = 'Feria El Belloto';
-      quickIntent = 'Buscar Ruta';
-    } else if (trimmed === '🚕 Ver Radio Taxis Quilpué') {
-      quickIntent = 'Consultar RadioTaxi';
-    } else if (
-      process.env.NODE_ENV !== 'production' &&
-      (trimmed === '🧪 Simular desde Estación Quilpué' ||
-        trimmed === '📍 Simular en Plaza Quilpué' ||
-        trimmed === '📍 Simular en El Belloto' ||
-        trimmed.startsWith('/simular'))
-    ) {
-      if (this.haversineService && this.telegramFormatter) {
-        const isStation = trimmed.includes('Estación');
-        const isBelloto = trimmed.includes('Belloto');
-        const latSim = isStation ? -33.045 : isBelloto ? -33.051 : -33.048;
-        const lngSim = isStation ? -71.4428 : isBelloto ? -71.433 : -71.4425;
-        const nombreSim = isStation
-          ? 'Estación Quilpué (ubicación aproximada de demostración)'
-          : isBelloto
-            ? 'Feria El Belloto'
-            : 'Plaza Manuel Blanco Encalada (Centro de Quilpué)';
+    if (!replyText) {
+      if (trimmed === '🏥 Hospital de Quilpué' || trimmed.toLowerCase() === 'hospital de quilpue' || trimmed.toLowerCase() === 'hospital de quilpué') {
+        quickDestination = 'Hospital de Quilpué';
+        quickIntent = 'Buscar Ruta';
+      } else if (trimmed.toLowerCase() === 'plaza de quilpue' || trimmed.toLowerCase() === 'plaza de quilpué') {
+        quickDestination = 'Plaza de Quilpué';
+        quickIntent = 'Buscar Ruta';
+      } else if (trimmed.toLowerCase() === 'estacion quilpue' || trimmed.toLowerCase() === 'estación quilpué') {
+        quickDestination = 'Estación Metro Quilpué';
+        quickIntent = 'Buscar Ruta';
+      } else if (trimmed === '🎪 Feria El Belloto' || trimmed.toLowerCase() === 'feria el belloto') {
+        quickDestination = 'Feria El Belloto';
+        quickIntent = 'Buscar Ruta';
+      } else if (trimmed === '🚕 Ver Radio Taxis Quilpué') {
+        quickIntent = 'Consultar RadioTaxi';
+      } else if (
+        process.env.NODE_ENV !== 'production' &&
+        (trimmed === '🧪 Simular desde Estación Quilpué' ||
+          trimmed === '📍 Simular en Plaza Quilpué' ||
+          trimmed === '📍 Simular en El Belloto' ||
+          trimmed.startsWith('/simular'))
+      ) {
+        if (this.haversineService && this.telegramFormatter) {
+          const isStation = trimmed.includes('Estación');
+          const isBelloto = trimmed.includes('Belloto');
+          const latSim = isStation ? -33.045 : isBelloto ? -33.051 : -33.048;
+          const lngSim = isStation ? -71.4428 : isBelloto ? -71.433 : -71.4425;
+          const nombreSim = isStation
+            ? 'Estación Quilpué (ubicación aproximada de demostración)'
+            : isBelloto
+              ? 'Feria El Belloto'
+              : 'Plaza Manuel Blanco Encalada (Centro de Quilpué)';
 
-        const pendingDest = this.comparativeFlowService?.getSessionDestination(chatId.toString()) || 'Hospital de Quilpué';
-        const closest = await this.haversineService.findClosestStop(latSim, lngSim, { radioInicialMetros: 500 });
-        const resultText = closest
-          ? this.telegramFormatter.formatNearbyStopResponse(closest, pendingDest).text
-          : 'Aún no hay paraderos verificados para mostrar en esta ubicación. No se inventarán líneas, distancias ni tarifas.';
-        replyText =
-          `🧪 <b>Modo de demostración:</b>\n` +
-          `<i>Ubicación simulada: <b>${nombreSim}</b>. No corresponde a tu GPS real.</i>\n\n` +
-          resultText;
-        parseMode = 'HTML';
-        replyMarkup = TECLADO_MOVITECH_TELEGRAM;
-        detectedIntent = 'SimulacionUbicacion';
+          const pendingDest = this.comparativeFlowService?.getSessionDestination(chatId.toString()) || 'Hospital de Quilpué';
+          const closest = await this.haversineService.findClosestStop(latSim, lngSim, {
+            radioInicialMetros: 500,
+            comuna: 'Quilpué',
+          });
+          const resultText = closest
+            ? this.telegramFormatter.formatNearbyStopResponse(closest, pendingDest).text
+            : 'Aún no hay paraderos verificados para mostrar en esta ubicación. No se inventarán líneas, distancias ni tarifas.';
+          replyText =
+            `🧪 <b>Modo de demostración:</b>\n` +
+            `<i>Ubicación simulada: <b>${nombreSim}</b>. No corresponde a tu GPS real.</i>\n\n` +
+            resultText;
+          parseMode = 'HTML';
+          replyMarkup = TECLADO_MOVITECH_TELEGRAM;
+          detectedIntent = 'SimulacionUbicacion';
+        }
       }
     }
 
@@ -513,11 +948,15 @@ export class TelegramService {
     if (!replyText && !text.startsWith('/')) {
       if (quickDestination) {
         // Respuesta pre-modelada inmediata para botones rápidos (latencia < 50ms)
+        const destLabel =
+          quickDestination === 'Hospital de Quilpué'
+            ? 'Hospital CAE de Quilpué (San Martín 1270, esquina Samuel Valencia)'
+            : quickDestination;
         aiRes = {
           intent: 'Buscar Ruta',
           destination: quickDestination,
           comuna: 'Quilpué',
-          respuestaModelada: `¡Con gusto te ayudo a llegar a ${quickDestination}! Aquí tienes las mejores alternativas de transporte disponibles en Quilpué:`,
+          respuestaModelada: `¡Con gusto le ayudo a llegar a ${destLabel}! Aquí tiene las alternativas verificadas disponibles:`,
           usandoFallback: false,
           latenciaMs: 1,
         };
@@ -526,7 +965,7 @@ export class TelegramService {
           intent: 'Consultar RadioTaxi',
           destination: null,
           comuna: 'Quilpué',
-          respuestaModelada: 'Aquí tienes los números de las centrales de Radio Taxi autorizadas de Quilpué para llamar con un solo toque:',
+          respuestaModelada: 'Aquí tiene los teléfonos verificados de las centrales de Radio Taxi autorizadas en Quilpué:',
           usandoFallback: false,
           latenciaMs: 1,
         };
@@ -556,9 +995,8 @@ export class TelegramService {
       }
     }
 
-    detectedIntent = intent || 'unknown';
-
     if (!replyText) {
+      detectedIntent = intent || 'unknown';
       if (
         intent === 'Saludo' ||
         text.startsWith('/start') ||
@@ -576,6 +1014,60 @@ export class TelegramService {
         }
         parseMode = 'HTML';
         replyMarkup = TECLADO_MOVITECH_TELEGRAM;
+      } else if (intent === 'ConsultarBeneficios') {
+        const textoBeneficios =
+          aiRes?.respuestaModelada ||
+          'Como adulto mayor, usted accede a tarifa rebajada en microbuses regulados presentando su cédula de identidad al subir. En colectivo rige pasaje estándar y en radiotaxi la tarifa se confirma directamente con la central.';
+        const escapedBeneficios = this.telegramFormatter
+          ? this.telegramFormatter.escapeHtml(textoBeneficios)
+          : textoBeneficios;
+        const targetDest = destination || 'Hospital de Quilpué';
+        if (this.comparativeFlowService) {
+          await this.comparativeFlowService.generateComparativeSummary(
+            chatId.toString(),
+            targetDest,
+          );
+        }
+        replyText =
+          `🪪 <b>Beneficios Adulto Mayor — Hacia ${this.telegramFormatter ? this.telegramFormatter.escapeHtml(targetDest) : targetDest}</b>\n\n` +
+          `${escapedBeneficios}\n\n` +
+          `👇 <i>Elija abajo un medio de transporte para ver el detalle verificado o comparta su ubicación.</i>`;
+        parseMode = 'HTML';
+        replyMarkup = TECLADO_MODALIDAD_TELEGRAM;
+      } else if (intent === 'CompararOpciones') {
+        const targetDest = destination || 'Hospital de Quilpué';
+        const hints =
+          this.nlpService && typeof this.nlpService.extractContextHints === 'function'
+            ? this.nlpService.extractContextHints(text)
+            : null;
+        const recomendacion =
+          aiRes?.respuestaModelada ||
+          'El microbús suele ser la opción más económica (con tarifa rebajada adulto mayor), el colectivo realiza menos detenciones y el radiotaxi lo lleva directo a la puerta del Hospital CAE de Quilpué (San Martín 1270).';
+        const escapedRec = this.telegramFormatter
+          ? this.telegramFormatter.escapeHtml(recomendacion)
+          : recomendacion;
+        if (this.comparativeFlowService) {
+          const comparative = await this.comparativeFlowService.generateComparativeSummary(
+            chatId.toString(),
+            targetDest,
+          );
+          replyText = `💬 <i>${escapedRec}</i>\n\n${comparative.telegramResponse.text}`;
+          parseMode = (comparative.telegramResponse.parse_mode as any) || 'HTML';
+          replyMarkup =
+            (comparative.telegramResponse as any).reply_markup || TECLADO_MODALIDAD_TELEGRAM;
+        } else {
+          replyText = `💬 ${escapedRec}`;
+          parseMode = 'HTML';
+          replyMarkup = TECLADO_MODALIDAD_TELEGRAM;
+        }
+        // Si manifiesta dolor físico (hombro, pierna, rodilla) o dificultad en el lugar, mostrar teléfonos verificados de radiotaxi de inmediato
+        if (hints?.mencionaMovilidadReducida && this.taxisService && this.telegramFormatter) {
+          const taxis = await this.taxisService.getCentralesRadioTaxi('Quilpué');
+          if (taxis.length > 0) {
+            const formattedTaxis = this.telegramFormatter.formatRadioTaxisResponse(taxis, 'Quilpué');
+            replyText += `\n\n${formattedTaxis.text}`;
+          }
+        }
       } else if (intent === 'Consultar RadioTaxi' && this.taxisService && this.telegramFormatter) {
         const taxis = await this.taxisService.getCentralesRadioTaxi(comuna);
         const formatted = this.telegramFormatter.formatRadioTaxisResponse(taxis, comuna);
@@ -586,6 +1078,10 @@ export class TelegramService {
         parseMode = 'HTML';
         replyMarkup = createMovitechKeyboard(taxis.length === 0);
       } else if (intent === 'Consultar Horario' && this.horariosService && this.telegramFormatter) {
+        const hints =
+          this.nlpService && typeof this.nlpService.extractContextHints === 'function'
+            ? this.nlpService.extractContextHints(text)
+            : null;
         if (lineaBuscada) {
           const dbHorarios = await this.horariosService.getHorariosPorLinea(lineaBuscada);
           const statusResult = this.horariosService.checkHorarioStatus(
@@ -597,40 +1093,36 @@ export class TelegramService {
           replyText = formatted.text;
           parseMode = 'HTML';
         } else {
-          const lineasResumen = this.horariosService.getLineasResumen(comuna);
+          const lineasResumen = typeof this.horariosService.getLineasResumenVerificadas === 'function'
+            ? await this.horariosService.getLineasResumenVerificadas(comuna)
+            : this.horariosService.getLineasResumen(comuna);
           const formatted = this.telegramFormatter.formatHorariosGeneralesResponse(lineasResumen, comuna);
           replyText = formatted.text;
           parseMode = 'HTML';
         }
+        if (aiRes?.respuestaModelada) {
+          replyText = `🕒 <i>${this.telegramFormatter.escapeHtml(aiRes.respuestaModelada)}</i>\n\n` + replyText;
+        }
+        if (hints?.esNocturno && this.taxisService) {
+          const taxisNocturnos = await this.taxisService.getCentralesRadioTaxi(comuna);
+          if (taxisNocturnos.length > 0) {
+            const formattedTaxis = this.telegramFormatter.formatRadioTaxisResponse(taxisNocturnos, comuna);
+            replyText += `\n\n${formattedTaxis.text}`;
+          }
+        }
         replyMarkup = TECLADO_MOVITECH_TELEGRAM;
       } else if (intent === 'Buscar Ruta' && destination) {
-        const locationPrompt =
-          `📍 <b>Para encontrar tu parada más cercana y el mejor recorrido a ${destination}:</b>\n\n` +
-          `Toca el botón <b>"📍 Compartir mi ubicación"</b> aquí abajo o selecciona una de las ubicaciones rápidas.`;
-        await this.sendMessage(chatId, locationPrompt, 'HTML', TECLADO_MOVITECH_TELEGRAM);
-
         if (this.comparativeFlowService) {
           const comparative = await this.comparativeFlowService.generateComparativeSummary(
             chatId.toString(),
             destination,
           );
-          if (
-            comparative.hasMissingVerifiedOptions &&
-            process.env.NODE_ENV !== 'production'
-          ) {
-            await this.sendMessage(
-              chatId,
-              'Faltan opciones de transporte verificadas. Puedes probar el flujo con una ubicación simulada de la Estación Quilpué; no mostrará datos reales ni reemplaza tu ubicación.',
-              'HTML',
-              createMovitechKeyboard(true),
-            );
-          }
           replyText = comparative.telegramResponse.text;
           if (aiRes?.respuestaModelada) {
             replyText = `🚌 <i>${this.telegramFormatter ? this.telegramFormatter.escapeHtml(aiRes.respuestaModelada) : aiRes.respuestaModelada}</i>\n\n` + replyText;
           }
           parseMode = (comparative.telegramResponse.parse_mode as any) || 'HTML';
-          replyMarkup = (comparative.telegramResponse as any).reply_markup;
+          replyMarkup = (comparative.telegramResponse as any).reply_markup || TECLADO_MODALIDAD_TELEGRAM;
         } else if (this.rutasService && this.telegramFormatter) {
           const routes = await this.rutasService.getRoutesForDestination(destination);
           const formatted = this.telegramFormatter.formatRouteResponse(
@@ -907,7 +1399,7 @@ export class TelegramService {
         const notUnderstoodMsg =
           `🎤 <b>Nota de voz recibida</b>\n\n` +
           `No pudimos reconocer el audio con claridad. Por favor, intenta enviar nuevamente tu nota de voz o escribe tu consulta directamente (ej: <i>"¿Cómo llego al Hospital?"</i> o <i>"Horarios Línea 01"</i>).`;
-        const sent = await this.sendMessage(chatId, notUnderstoodMsg, 'HTML');
+        const sent = await this.sendMessage(chatId, notUnderstoodMsg, 'HTML', TECLADO_MOVITECH_TELEGRAM);
         return { success: false, transcribedText: '', replySent: sent };
       }
 
@@ -936,7 +1428,7 @@ export class TelegramService {
       const errorReply =
         `🎤 <b>No pudimos procesar tu audio</b>\n\n` +
         `Ocurrió una intermitencia al descargar o procesar la nota de voz. Puedes intentar reenviarla o escribir tu consulta por texto.`;
-      const sent = await this.sendMessage(chatId, errorReply, 'HTML');
+      const sent = await this.sendMessage(chatId, errorReply, 'HTML', TECLADO_MOVITECH_TELEGRAM);
 
       return {
         success: false,
@@ -955,5 +1447,42 @@ export class TelegramService {
         }
       }
     }
+  }
+
+  /**
+   * Entrega la información verificada de bases y teléfonos de taxis colectivos de Quilpué
+   * (sin inventar tarifas ni trazados no confirmados en terreno) junto con el paradero
+   * más cercano dentro de Quilpué para llamar directamente desde el mismo lugar.
+   */
+  private buildColectivosQuilpueMessage(
+    destination: string,
+    closestQuilpue?: any | null,
+  ): string {
+    const esc = (t: string) => (this.telegramFormatter ? this.telegramFormatter.escapeHtml(t) : t);
+    let msg = `🚕 <b>COLECTIVOS EN QUILPUÉ — HACIA ${esc(destination.toUpperCase())}</b>\n`;
+    msg += `───────────────────────\n\n`;
+
+    CATALOGO_COLECTIVOS_QUILPUE.forEach((col, idx) => {
+      const telClean = col.telefono_verificado.replace(/[^\d+]/g, '');
+      msg += `<b>${idx + 1}. ${esc(col.nombre_linea)}</b>\n`;
+      msg += `   📍 <b>Base verificada:</b> ${esc(col.base_verificada)}\n`;
+      msg += `   📲 <b>Teléfono:</b> <a href="tel:${telClean}">${esc(col.telefono_verificado)}</a>\n`;
+      msg += `   ℹ️ <i>Paso exacto por Hospital CAE, tarifa y horario: por confirmar al llamar.</i>\n\n`;
+    });
+
+    msg += `💡 <i>Nota: En taxis colectivos no rige automáticamente la rebaja legal del 50 % de adulto mayor (aplica a buses regulados DTPR).</i>\n`;
+
+    if (closestQuilpue?.parada) {
+      const p = closestQuilpue.parada;
+      msg += `\n📍 <b>Su paradero de referencia más cercano en Quilpué (para llamar desde el mismo lugar):</b>\n`;
+      msg += `🚏 <b>${esc(p.nombre)}</b> (a ${closestQuilpue.distanciaMetros} m)\n`;
+      if (closestQuilpue.googleMapsUrl) {
+        msg += `🗺️ <a href="${closestQuilpue.googleMapsUrl}">Ver ubicación de referencia en Google Maps</a>\n`;
+      }
+    } else {
+      msg += `\n📌 <i>Puede llamar directamente desde el mismo lugar donde se encuentra en Quilpué (o tocar <b>📍 Compartir mi ubicación</b> abajo para ver su paradero de referencia más cercano).</i>`;
+    }
+
+    return msg;
   }
 }

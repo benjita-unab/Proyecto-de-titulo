@@ -117,7 +117,7 @@ Esquema requerido:
 }
 `;
 
-      const tryModels = [this.model, 'gemini-flash-lite-latest', 'gemini-3.6-flash', 'gemini-flash-latest'];
+      const tryModels = [this.model, 'gemini-flash-lite-latest', 'gemini-2.0-flash-lite', 'gemini-flash-latest'];
       const uniqueModels = [...new Set(tryModels.filter(Boolean))];
 
       for (const currentModel of uniqueModels) {
