@@ -34,8 +34,8 @@ export function createMovitechKeyboard(
   const keyboard: MovitechKeyboardButton[][] = [
     [{ text: '📍 Compartir mi ubicación', request_location: true }],
     [{ text: '🚉 Estación Quilpué' }, { text: '🏛️ Plaza de Quilpué' }],
-    [{ text: '🏬 Mall de Quilpué' }, { text: '🏢 Municipalidad de Quilpué' }],
-    [{ text: '📍 El Belloto' }, { text: '🏥 Hospital de Quilpué' }],
+    [{ text: '🏬 Mall Plaza del Sol' }, { text: '🏢 Municipalidad de Quilpué' }],
+    [{ text: '📍 Belloto Sur' }, { text: '🏥 Hospital de Quilpué' }],
     [{ text: '🚕 Ver Radio Taxis Quilpué' }],
   ];
 
@@ -814,14 +814,18 @@ export class TelegramService {
     }
 
     // 0B. Botones de ubicación predefinida dentro de Quilpué hacia Hospital CAE de Quilpué
-    // Actúan exactamente igual que compartir la ubicación GPS desde ese hito, ocultando luego
-    // los botones de ubicación y mostrando directamente Microbús / Colectivo / Radio Taxi.
+    // Guardan las coordenadas verificadas de ese punto (como si se compartiera GPS),
+    // muestran primero el resumen de las 3 modalidades disponibles (Microbús, Colectivo y Radio Taxi)
+    // y reemplazan los botones por TECLADO_MODO_CON_UBICACION_TELEGRAM (sin volver a pedir ubicación).
     const PREDEFINED_LOCATION_BUTTONS: Record<string, string> = {
       '🚉 Estación Quilpué': 'Estación Quilpué',
       '🏛️ Plaza de Quilpué': 'Plaza de Quilpué',
-      '🏬 Mall de Quilpué': 'Mall de Quilpué',
+      '🏬 Mall Plaza del Sol': 'Mall Plaza del Sol',
+      '🏬 Mall de Quilpué': 'Mall Plaza del Sol',
       '🏢 Municipalidad de Quilpué': 'Municipalidad de Quilpué',
-      '📍 El Belloto': 'El Belloto (Quilpué)',
+      '📍 Belloto Sur': 'Belloto Sur',
+      '📍 El Belloto': 'Belloto Sur',
+      '🚉 Estación El Belloto': 'Estación El Belloto',
     };
 
     const predefinedHitoName = PREDEFINED_LOCATION_BUTTONS[trimmed];
@@ -832,55 +836,40 @@ export class TelegramService {
         this.comparativeFlowService?.setSessionLocation?.(chatId.toString(), hito.latitud, hito.longitud);
         this.comparativeFlowService?.setSessionOrigin?.(chatId.toString(), hito.nombre);
 
-        let destRoutes: any[] = [];
-        if (this.rutasService) {
-          try {
-            destRoutes = (await this.rutasService.getRoutesForDestination('Hospital de Quilpué')) || [];
-          } catch (err: any) {
-            this.logger.warn(`[Ubicación Predefinida] Error consultando rutas Hospital: ${err.message}`);
-          }
-        }
-        const freqByLinea = new Map<string, string>();
-        for (const r of destRoutes) {
-          if (r.frecuencia) freqByLinea.set(r.linea.toLowerCase(), r.frecuencia);
-        }
-
-        let nearby: Array<any> = [];
-        if (this.haversineService && destRoutes.length > 0) {
-          try {
-            nearby = (
-              await this.haversineService.findClosestStops(hito.latitud, hito.longitud, {
-                lineasPermitidas: destRoutes.map((r) => r.linea),
-                radioInicialMetros: 500,
-                maxResultados: 3,
-                comuna: 'Quilpué',
-              })
-            ).map((r) => ({
-              ...r,
-              frecuencia: freqByLinea.get((r.parada.lineasAsociadas || '').toLowerCase()),
-            }));
-          } catch (err: any) {
-            this.logger.warn(`[Ubicación Predefinida] Error en Haversine (${hito.nombre}): ${err.message}`);
-          }
-        }
-
-        if (nearby.length === 0) {
-          nearby = buildPrecalculatedStopsForCoords(hito.latitud, hito.longitud)?.stops || [];
-        }
-
-        const formatted = this.telegramFormatter
-          ? this.telegramFormatter.formatNearbyStopsResponse(nearby, 'Hospital de Quilpué')
-          : {
-              text: `📍 Paraderos hacia Hospital CAE de Quilpué desde ${hito.nombre}: ${hito.paradaPrincipal.nombre}`,
-              parse_mode: 'HTML' as const,
-            };
         const hitoSafe = this.telegramFormatter ? this.telegramFormatter.escapeHtml(hito.nombre) : hito.nombre;
+        const dirSafe = this.telegramFormatter
+          ? this.telegramFormatter.escapeHtml(hito.direccionVerificada)
+          : hito.direccionVerificada;
 
-        replyText =
-          `📍 <b>Ubicación seleccionada: ${hitoSafe} (Quilpué)</b>\n` +
-          `🏥 <i>Destino: Hospital CAE de Quilpué (San Martín 1270)</i>\n\n` +
-          `${formatted.text}\n` +
-          `👇 <i>Elija abajo si desea ver <b>Microbús</b>, <b>Colectivo</b> o <b>Radio Taxi</b> desde esta ubicación.</i>`;
+        if (this.comparativeFlowService && typeof this.comparativeFlowService.generateComparativeSummary === 'function') {
+          const comparative = await this.comparativeFlowService.generateComparativeSummary(
+            chatId.toString(),
+            'Hospital de Quilpué',
+          );
+          // Reafirmar ubicación y origen tras generateComparativeSummary
+          this.comparativeFlowService.setSessionLocation?.(chatId.toString(), hito.latitud, hito.longitud);
+          this.comparativeFlowService.setSessionOrigin?.(chatId.toString(), hito.nombre);
+
+          replyText =
+            `📍 <b>Ubicación registrada: ${hitoSafe}</b>\n` +
+            `📌 <i>${dirSafe}</i>\n` +
+            `🏥 <i>Destino: Hospital CAE de Quilpué (San Martín 1270)</i>\n\n` +
+            `${comparative.telegramResponse.text}`;
+        } else {
+          const lineasMicro = hito.sinMicrobusDirectoHospital
+            ? 'Sin microbús directo (requiere transbordo o Radio Taxi)'
+            : hito.paradaPrincipal.lineas.map((l) => l.linea).join(', ');
+          replyText =
+            `📍 <b>Ubicación registrada: ${hitoSafe}</b>\n` +
+            `📌 <i>${dirSafe}</i>\n` +
+            `🏥 <i>Destino: Hospital CAE de Quilpué (San Martín 1270)</i>\n\n` +
+            `🧭 <b>OPCIONES DISPONIBLES HACIA EL HOSPITAL CAE:</b>\n` +
+            `🚌 <b>1. Microbús:</b> ${lineasMicro}\n` +
+            `🚕 <b>2. Colectivo:</b> 3 líneas registradas en Quilpué (bases y teléfonos verificados)\n` +
+            `🚖 <b>3. Radio Taxi:</b> Radio Taxi Mercurio y Taxi-Traam (puerta a puerta)\n\n` +
+            `👇 <b>Elija abajo entre Microbús, Colectivo o Radio Taxi para ver su paradero y mapa exacto.</b>`;
+        }
+
         parseMode = 'HTML';
         replyMarkup = TECLADO_MODO_CON_UBICACION_TELEGRAM;
         detectedIntent = 'UbicacionPredefinida';

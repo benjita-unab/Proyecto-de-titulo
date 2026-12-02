@@ -50,9 +50,9 @@ describe('TelegramService', () => {
         expect(labels).toContain('📍 Compartir mi ubicación');
         expect(labels).toContain('🚉 Estación Quilpué');
         expect(labels).toContain('🏛️ Plaza de Quilpué');
-        expect(labels).toContain('🏬 Mall de Quilpué');
+        expect(labels).toContain('🏬 Mall Plaza del Sol');
         expect(labels).toContain('🏢 Municipalidad de Quilpué');
-        expect(labels).toContain('📍 El Belloto');
+        expect(labels).toContain('📍 Belloto Sur');
         expect(labels).toContain('🏥 Hospital de Quilpué');
         expect(labels.some((label) => label.startsWith('📍 Simular'))).toBe(false);
       });
@@ -1524,27 +1524,27 @@ describe('TelegramService', () => {
       const casos = [
         {
           hito: 'Estación Quilpué',
-          lat: -33.045,
-          lng: -71.4428,
-          paradaEsperada: 'Av. Los Carrera esq. Cumming',
-          bajadaEsperada: 'San Martín esq. Samuel Valencia (PR-Q-070)',
-        },
-        {
-          hito: 'Mall de Quilpué',
-          lat: -33.0468,
-          lng: -71.4455,
+          lat: -33.0453,
+          lng: -71.4451,
           paradaEsperada: 'Av. Los Carrera esq. Arturo Prat',
           bajadaEsperada: 'San Martín esq. Samuel Valencia (PR-Q-070)',
         },
         {
-          hito: 'Municipalidad de Quilpué',
-          lat: -33.0472,
-          lng: -71.4443,
-          paradaEsperada: 'Aníbal Pinto esq. Av. Los Carrera',
+          hito: 'Mall Plaza del Sol (Quilpué)',
+          lat: -33.04706,
+          lng: -71.44116,
+          paradaEsperada: 'Av. Los Carrera esq. Cumming',
           bajadaEsperada: 'San Martín esq. Samuel Valencia (PR-Q-070)',
         },
         {
-          hito: 'El Belloto (Quilpué)',
+          hito: 'Municipalidad de Quilpué',
+          lat: -33.0461,
+          lng: -71.4449,
+          paradaEsperada: 'Av. Los Carrera esq. Arturo Prat',
+          bajadaEsperada: 'San Martín esq. Samuel Valencia (PR-Q-070)',
+        },
+        {
+          hito: 'Belloto Sur — Tierras Rojas (Quilpué)',
           lat: -33.0578,
           lng: -71.409,
           paradaEsperada: 'Tierras Rojas esq. El Alba',
@@ -1578,7 +1578,7 @@ describe('TelegramService', () => {
       }
     });
 
-    it('debe usar los botones de ubicación predefinida (Estación, Plaza, Mall, Muni, El Belloto) como GPS hacia Hospital CAE y ocultar Compartir ubicación', async () => {
+    it('debe mostrar las 3 opciones disponibles (Microbús, Colectivo y Radio Taxi) al tocar una ubicación predefinida y luego entregar detalle directo sin pedir GPS', async () => {
       mockedAxios.post.mockResolvedValue({ data: { ok: true } });
       const { TelegramFormatterService } = require('../formatter/telegram-formatter.service');
       const realFormatter = new TelegramFormatterService();
@@ -1595,6 +1595,10 @@ describe('TelegramService', () => {
         getSessionDestination: jest.fn(() => savedDest),
         getSessionLocation: jest.fn(() => savedLoc),
       };
+      const fallbackHaversine = {
+        findClosestStops: jest.fn().mockResolvedValue([]),
+        findClosestStop: jest.fn().mockResolvedValue(null),
+      };
 
       const predefService = new TelegramService(
         { get: jest.fn().mockReturnValue(mockBotToken) } as any,
@@ -1604,28 +1608,38 @@ describe('TelegramService', () => {
         undefined,
         undefined,
         undefined,
-        undefined,
+        fallbackHaversine as any,
         flowMock,
       );
 
-      // 1. Tocar "🏬 Mall de Quilpué" -> entrega paraderos hacia Hospital CAE, guarda ubicación y oculta "Compartir mi ubicación"
-      const resMall = await predefService.syncTelegramEventWithRoutes(901, '🏬 Mall de Quilpué', 'Juan');
+      // Paso 1: Tocar "🏬 Mall Plaza del Sol" -> guarda coordenadas reales, muestra las 3 opciones y oculta "Compartir mi ubicación"
+      const resMall = await predefService.syncTelegramEventWithRoutes(901, '🏬 Mall Plaza del Sol', 'Juan');
       expect(resMall.intent).toBe('UbicacionPredefinida');
-      expect(resMall.replyText).toContain('Mall de Quilpué');
-      expect(resMall.replyText).toContain('Av. Los Carrera esq. Arturo Prat');
-      expect(resMall.replyText).toContain('San Martín esq. Samuel Valencia (PR-Q-070)');
+      expect(resMall.replyText).toContain('Mall Plaza del Sol');
+      expect(resMall.replyText).toContain('Diego Portales 822');
+      expect(resMall.replyText).toContain('Microbús');
+      expect(resMall.replyText).toContain('Colectivo');
+      expect(resMall.replyText).toContain('Radio Taxi');
       const botonesTrasMall = (resMall.replyMarkup?.keyboard || []).flat().map((b: any) => b.text);
       expect(botonesTrasMall).toEqual(
         expect.arrayContaining(['🚌 Microbús', '🚕 Colectivo', '🚖 Radio Taxi', '🔄 Otra consulta', '✅ Finalizar']),
       );
       expect(botonesTrasMall).not.toContain('📍 Compartir mi ubicación');
-      expect(savedLoc).toEqual({ latitude: -33.0468, longitude: -71.4455 });
+      expect(savedLoc).toEqual({ latitude: -33.04706, longitude: -71.44116 });
 
-      // 2. Tocar "📍 El Belloto" -> entrega Tierras Rojas (107 y 119) con bajada en PR-Q-054
-      const resBelloto = await predefService.syncTelegramEventWithRoutes(901, '📍 El Belloto', 'Juan');
-      expect(resBelloto.replyText).toContain('Tierras Rojas esq. El Alba');
-      expect(resBelloto.replyText).toContain('Línea 107');
-      expect(resBelloto.replyText).toContain('San Martín esq. Buenos Aires (PR-Q-054)');
+      // Paso 2: Tocar "🚌 Microbús" -> NO pide GPS, entrega directo PR-Q-065 + bajada PR-Q-070
+      const resMicro = await predefService.syncTelegramEventWithRoutes(901, '🚌 Microbús', 'Juan');
+      expect(resMicro.replyText).toContain('Av. Los Carrera esq. Cumming');
+      expect(resMicro.replyText).toContain('San Martín esq. Samuel Valencia (PR-Q-070)');
+      const botonesTrasMicro = (resMicro.replyMarkup?.keyboard || []).flat().map((b: any) => b.text);
+      expect(botonesTrasMicro).not.toContain('📍 Compartir mi ubicación');
+
+      // Paso 3: Tocar "📍 Belloto Sur" y luego "🚌 Microbús" -> Tierras Rojas (107 y 119) + bajada PR-Q-054
+      await predefService.syncTelegramEventWithRoutes(901, '📍 Belloto Sur', 'Juan');
+      const resBellotoMicro = await predefService.syncTelegramEventWithRoutes(901, '🚌 Microbús', 'Juan');
+      expect(resBellotoMicro.replyText).toContain('Tierras Rojas esq. El Alba');
+      expect(resBellotoMicro.replyText).toContain('Línea 107');
+      expect(resBellotoMicro.replyText).toContain('San Martín esq. Buenos Aires (PR-Q-054)');
     });
   });
 });
