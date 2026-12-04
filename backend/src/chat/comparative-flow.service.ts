@@ -14,6 +14,7 @@ export interface UserSessionState {
   step?: FlowStep;
   lastLocation?: { latitude: number; longitude: number };
   originLandmark?: string;
+  lastDetailsText?: string;
   lastComparativeTimestamp: number;
 }
 
@@ -95,6 +96,19 @@ export class ComparativeFlowService {
     return this.getValidSession(userId)?.originLandmark || null;
   }
 
+  public setSessionDetails(userId: string, detailsText: string): void {
+    const existing = this.getValidSession(userId);
+    this.userSessions.set(userId, {
+      ...existing,
+      lastDetailsText: detailsText,
+      lastComparativeTimestamp: Date.now(),
+    });
+  }
+
+  public getSessionDetails(userId: string): string | null {
+    return this.getValidSession(userId)?.lastDetailsText || null;
+  }
+
   public clearSession(userId: string): void {
     this.userSessions.delete(userId);
   }
@@ -148,6 +162,8 @@ export class ComparativeFlowService {
 
     const webResponse = this.formatterService.formatComparativeResponse(destination, comparativeData);
     const telegramResponse = this.telegramFormatter.formatComparativeResponse(destination, comparativeData);
+    const fullDetails = (telegramResponse as any).fullDetailsText || telegramResponse.text;
+    this.setSessionDetails(userId, fullDetails);
 
     return {
       destination,

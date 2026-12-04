@@ -1,0 +1,192 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1600px;
+    height: 900px;
+    background: #F4F6F1;
+    color: #10321B;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    padding: 46px 56px 38px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+  .kicker {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    color: #2E7D32;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 40px;
+    font-weight: 800;
+    color: #0F2E1A;
+    line-height: 1.15;
+    margin-bottom: 24px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: 28px;
+    flex: 1;
+    min-height: 0;
+  }
+  .grid-4 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 20px;
+    flex: 1;
+    min-height: 0;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+  }
+  .section-label {
+    font-size: 16px;
+    font-weight: 700;
+    color: #10321B;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .pill {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    background: #DCFCE7;
+    color: #14532D;
+    border: 1px solid #86EFAC;
+  }
+  .pill-gold {
+    background: #FEF3C7;
+    color: #92400E;
+    border-color: #FCD34D;
+  }
+  .code-box {
+    background: #0E2B19;
+    color: #E8F5E9;
+    font-family: 'Consolas', 'Cascadia Code', monospace;
+    font-size: 15px;
+    line-height: 1.52;
+    padding: 20px 22px;
+    border-radius: 8px;
+    border-top: 4px solid #2E7D32;
+    white-space: pre;
+    overflow: hidden;
+    flex: 1;
+  }
+  .code-box.compact {
+    font-size: 13.5px;
+    line-height: 1.44;
+    padding: 14px 16px;
+  }
+  .code-box.console {
+    border-top-color: #D4A017;
+    background: #0B2214;
+    color: #DCFCE7;
+  }
+  .kw { color: #86EFAC; font-weight: 700; }
+  .str { color: #FDE68A; }
+  .cm { color: #86A893; font-style: italic; }
+  .ok { color: #4ADE80; font-weight: 700; }
+  .gold { color: #FACC15; font-weight: 700; }
+  .info-card {
+    background: #FFFFFF;
+    border-top: 4px solid #2E7D32;
+    border-radius: 6px;
+    padding: 16px 20px;
+    box-shadow: 0 2px 8px rgba(16,50,27,0.06);
+  }
+  .info-card.warn { border-top-color: #D4A017; }
+  .info-card p { font-size: 15.5px; line-height: 1.45; color: #1F2937; }
+  .info-card strong { color: #0F2E1A; }
+  .mini-card {
+    background: #FFFFFF;
+    border-top: 4px solid #2E7D32;
+    border-radius: 8px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 2px 10px rgba(16,50,27,0.06);
+    min-height: 0;
+  }
+  .mini-card.gold-top { border-top-color: #D4A017; }
+  .mini-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .mini-title { font-size: 18px; font-weight: 800; color: #0F2E1A; }
+  .mini-sub { font-size: 13px; color: #4B5563; font-family: 'Consolas', monospace; }
+  .mini-foot { font-size: 13.5px; color: #1F2937; }
+  .footer {
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px solid #D1DBD3;
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    color: #4B6352;
+  }
+</style></head><body>
+      <div>
+        <div class="kicker">A5 · NIVEL 1 · PRUEBA UNITARIA (JEST / NESTJS)</div>
+        <h1>Ejemplo de prueba unitaria: precisión geodésica y filtro de líneas</h1>
+      </div>
+      <div class="grid-2">
+        <div class="col">
+          <div class="section-label"><span>backend/test/unit/hu3-haversine.spec.ts · L23-49</span><span class="pill">Código literal</span></div>
+          <div class="code-box"><span class="kw">it</span>(<span class="str">'debe calcular Plaza Quilpué -&gt; Hospital con error &lt; 10m'</span>, () =&gt; {
+  <span class="kw">const</span> distanciaReferenciaIndependiente = 678.7;
+  <span class="kw">const</span> dist = service.calculateDistance(
+    -33.0480, -71.4425,
+    -33.0520, -71.4480,
+  );
+  <span class="kw">const</span> error = Math.abs(dist - distanciaReferenciaIndependiente);
+  <span class="kw">expect</span>(error).toBeLessThan(10);
+});
+
+<span class="kw">it</span>(<span class="str">'debe ampliar progresivamente el radio si supera 500m'</span>, <span class="kw">async</span> () =&gt; {
+  <span class="kw">const</span> res = <span class="kw">await</span> service.findClosestStop(-33.0720, -71.4310, {
+    radioInicialMetros: 500,
+  });
+  <span class="kw">expect</span>(res.radioAmpliado).toBe(<span class="kw">true</span>);
+  <span class="kw">expect</span>(res.distanciaMetros).toBeGreaterThan(500);
+});</div>
+        </div>
+        <div class="col">
+          <div class="section-label"><span>Salida real de consola · 03-12-2026</span><span class="pill">203 / 203 PASS</span></div>
+          <div class="code-box console">$ npm test -- --runInBand
+<span class="ok">PASS</span> src/telegram/telegram.service.spec.ts (48 tests)
+<span class="ok">PASS</span> src/formatter/telegram-formatter.service.spec.ts (19 tests)
+<span class="ok">PASS</span> src/transport/geo/haversine.service.spec.ts (18 tests)
+<span class="ok">PASS</span> src/nlp/nlp.service.spec.ts (15 tests)
+<span class="cm">... (15 suites totales en src/)</span>
+<span class="gold">Test Suites: 15 passed, 15 total | Tests: 164 passed, 164 total</span>
+
+$ npx jest --testRegex "test/unit/.*.spec.ts$" --runInBand
+<span class="ok">PASS</span> test/unit/hu3-haversine.spec.ts (18/18)
+<span class="ok">PASS</span> test/unit/hu2-comparativo.spec.ts (11/11)
+<span class="ok">PASS</span> test/unit/hu6-ia-datos.spec.ts (10/10)
+<span class="gold">Test Suites: 3 passed, 3 total | Tests: 39 passed, 39 total (6.54 s)</span></div>
+          <div class="info-card"><p><strong>Cadena de trazabilidad:</strong> OE2 → RF-13 a RF-16 → HU #7 y HU #8 → PR #26, #27, #32 → 203 pruebas unitarias aprobadas sin dependencias externas.</p></div>
+          <div class="info-card warn"><p><strong>Si se rompe el requisito:</strong> alterar el radio terrestre, omitir el filtro de comuna Quilpué o confundir <code>107</code> con <code>107D</code> hace fallar la suite inmediatamente.</p></div>
+        </div>
+      </div>
+      
+  <div class="footer">
+    <span>MoviTech · Hito 3 · Extractos literales del repositorio (rama <b>main</b>, commit <b>bf6d0f38</b>)</span>
+    <span>Ejecutado el 03-12-2026 · 18 suites unitarias · 0 fallos</span>
+  </div>
+
+    </body></html>

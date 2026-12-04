@@ -59,7 +59,7 @@ export const TECLADO_MOVITECH_TELEGRAM = createMovitechKeyboard();
 export const TECLADO_MODALIDAD_TELEGRAM = {
   keyboard: [
     [{ text: '🚌 Microbús' }, { text: '🚕 Colectivo' }],
-    [{ text: '🚖 Radio Taxi' }],
+    [{ text: '🚖 Radio Taxi' }, { text: '📖 Ver más detalles' }],
     [{ text: '📍 Compartir mi ubicación', request_location: true }],
     [{ text: '🔄 Otra consulta' }, { text: '✅ Finalizar' }],
   ],
@@ -82,12 +82,12 @@ export const TECLADO_PEDIR_UBICACION_TELEGRAM = {
 };
 
 /**
- * Teclado inferior fijo del paso final (HU #7): cierre o cambio rápido de modalidad.
+ * Teclado inferior fijo del paso final (HU #7): cierre, detalles completos o cambio rápido de modalidad.
  */
 export const TECLADO_FINAL_TELEGRAM = {
   keyboard: [
     [{ text: '🚌 Microbús' }, { text: '🚕 Colectivo' }, { text: '🚖 Radio Taxi' }],
-    [{ text: '📍 Compartir mi ubicación', request_location: true }],
+    [{ text: '📖 Ver más detalles' }, { text: '📍 Compartir mi ubicación', request_location: true }],
     [{ text: '🔄 Otra consulta' }, { text: '✅ Finalizar' }],
   ],
   resize_keyboard: true,
@@ -96,11 +96,27 @@ export const TECLADO_FINAL_TELEGRAM = {
 
 /**
  * Teclado inferior cuando la ubicación ya fue proporcionada (por botón de ubicación
- * predefinida o GPS compartido): oculta los botones de ubicación y muestra solo las
- * 3 modalidades (Microbús, Colectivo, Radio Taxi) y los botones de control.
+ * predefinida o GPS compartido): oculta los botones de ubicación y muestra las
+ * 3 modalidades (Microbús, Colectivo, Radio Taxi), "Ver más detalles" y los botones de control.
  */
 export const TECLADO_MODO_CON_UBICACION_TELEGRAM = {
   keyboard: [
+    [{ text: '🚌 Microbús' }, { text: '🚕 Colectivo' }, { text: '🚖 Radio Taxi' }],
+    [{ text: '📖 Ver más detalles' }],
+    [{ text: '🔄 Otra consulta' }, { text: '✅ Finalizar' }],
+  ],
+  resize_keyboard: true,
+  one_time_keyboard: false,
+};
+
+/**
+ * Teclado inferior tras mostrar la línea de Microbús más conveniente:
+ * destaca "🚌 Ver otras líneas" en la fila superior para desplegar el resto
+ * de recorridos sin saturar el mensaje inicial del adulto mayor.
+ */
+export const TECLADO_MICROBUS_CON_UBICACION_TELEGRAM = {
+  keyboard: [
+    [{ text: '🚌 Ver otras líneas' }],
     [{ text: '🚌 Microbús' }, { text: '🚕 Colectivo' }, { text: '🚖 Radio Taxi' }],
     [{ text: '🔄 Otra consulta' }, { text: '✅ Finalizar' }],
   ],
@@ -570,7 +586,17 @@ export class TelegramService {
               text: 'Aún no hay paraderos verificados de la comuna de Quilpué disponibles para esta ubicación. No cambiaremos ni estimaremos tu ubicación.',
               parse_mode: 'HTML' as const,
             };
-      const nextKeyboard = TECLADO_MODO_CON_UBICACION_TELEGRAM;
+      const otherOrFullGps =
+        (formatted as any).otherLinesText ||
+        (formatted as any).fullDetailsText ||
+        formatted.text;
+      this.comparativeFlowService?.setSessionDetails?.(
+        parsed.chatId.toString(),
+        `${prefijoHito}${otherOrFullGps}`,
+      );
+      const nextKeyboard = (formatted as any).hasOtherLines
+        ? TECLADO_MICROBUS_CON_UBICACION_TELEGRAM
+        : TECLADO_MODO_CON_UBICACION_TELEGRAM;
       const sent = await this.sendMessage(
         parsed.chatId,
         `${prefijoHito}${formatted.text}`,
@@ -655,6 +681,27 @@ export class TelegramService {
       parseMode = 'HTML';
       replyMarkup = TECLADO_MOVITECH_TELEGRAM;
       detectedIntent = 'FinalizarFlujo';
+    } else if (
+      trimmed === '📖 Ver más detalles' ||
+      trimmed === '🚌 Ver otras líneas' ||
+      /^(?:ver\s+)?(?:m[aá]s\s+detalles|otras\s+l[ií]neas)$/i.test(trimmed)
+    ) {
+      const savedDetails = this.comparativeFlowService?.getSessionDetails?.(chatId.toString());
+      const savedLoc = this.comparativeFlowService?.getSessionLocation?.(chatId.toString());
+      if (savedDetails) {
+        replyText = savedDetails;
+        replyMarkup = savedLoc ? TECLADO_MODO_CON_UBICACION_TELEGRAM : TECLADO_FINAL_TELEGRAM;
+      } else {
+        replyText =
+          '📖 <b>Más opciones de tu consulta</b>\n\n' +
+          'Primero elige tu ubicación o destino en los botones de abajo y luego toca <b>🚌 Ver otras líneas</b> o <b>📖 Ver más detalles</b>.';
+        replyMarkup = TECLADO_MOVITECH_TELEGRAM;
+      }
+      parseMode = 'HTML';
+      detectedIntent =
+        trimmed === '🚌 Ver otras líneas' || /otras\s+l[ií]neas/i.test(trimmed)
+          ? 'VerOtrasLineas'
+          : 'VerMasDetalles';
     } else if (trimmed === '📋 Ver sin ubicación' && this.comparativeFlowService) {
       const selection = await this.comparativeFlowService.processSelection(chatId.toString(), '1');
       if (selection && selection.telegram) {
@@ -735,9 +782,15 @@ export class TelegramService {
           nearby = buildPrecalculatedStopsForCoords(savedLoc.latitude, savedLoc.longitude)?.stops || [];
         }
         const formatted = this.telegramFormatter.formatNearbyStopsResponse(nearby, pendingDest);
+        this.comparativeFlowService.setSessionDetails?.(
+          chatId.toString(),
+          (formatted as any).otherLinesText || (formatted as any).fullDetailsText || formatted.text,
+        );
         replyText = formatted.text;
         parseMode = 'HTML';
-        replyMarkup = TECLADO_MODO_CON_UBICACION_TELEGRAM;
+        replyMarkup = (formatted as any).hasOtherLines
+          ? TECLADO_MICROBUS_CON_UBICACION_TELEGRAM
+          : TECLADO_MODO_CON_UBICACION_TELEGRAM;
         detectedIntent = 'Seleccionar Transporte';
       } else if (trimmed === '🚕 Colectivo') {
         this.comparativeFlowService.setSessionMode?.(chatId.toString(), 'colectivo', 'FINAL');
@@ -758,6 +811,14 @@ export class TelegramService {
         replyText = this.buildColectivosQuilpueMessage(
           pendingDest || 'Hospital CAE de Quilpué',
           closestQuilpue,
+        );
+        this.comparativeFlowService.setSessionDetails?.(
+          chatId.toString(),
+          this.buildColectivosQuilpueMessage(
+            pendingDest || 'Hospital CAE de Quilpué',
+            closestQuilpue,
+            true,
+          ),
         );
         parseMode = 'HTML';
         replyMarkup = savedLoc ? TECLADO_MODO_CON_UBICACION_TELEGRAM : TECLADO_FINAL_TELEGRAM;
@@ -791,6 +852,10 @@ export class TelegramService {
             this.telegramFormatter.formatRadioTaxisResponse(taxis, 'Quilpué').text +
             `\n\n📌 <i>Puede llamar directamente desde el mismo lugar donde se encuentra en Quilpué (o tocar <b>📍 Compartir mi ubicación</b> abajo para ver su paradero de referencia más cercano).</i>`;
         }
+        this.comparativeFlowService.setSessionDetails?.(
+          chatId.toString(),
+          this.telegramFormatter.formatRadioTaxisResponse(taxis, 'Quilpué').text.replace(/<\/?blockquote[^>]*>/g, ''),
+        );
         parseMode = 'HTML';
         replyMarkup = savedLoc ? TECLADO_MODO_CON_UBICACION_TELEGRAM : TECLADO_FINAL_TELEGRAM;
         detectedIntent = 'Seleccionar Transporte';
@@ -850,6 +915,11 @@ export class TelegramService {
           this.comparativeFlowService.setSessionLocation?.(chatId.toString(), hito.latitud, hito.longitud);
           this.comparativeFlowService.setSessionOrigin?.(chatId.toString(), hito.nombre);
 
+          const fullPredef =
+            `📍 <b>Ubicación registrada: ${hitoSafe}</b> (${dirSafe})\n\n` +
+            ((comparative.telegramResponse as any).fullDetailsText || comparative.telegramResponse.text);
+          this.comparativeFlowService.setSessionDetails?.(chatId.toString(), fullPredef);
+
           replyText =
             `📍 <b>Ubicación registrada: ${hitoSafe}</b>\n` +
             `📌 <i>${dirSafe}</i>\n` +
@@ -859,15 +929,32 @@ export class TelegramService {
           const lineasMicro = hito.sinMicrobusDirectoHospital
             ? 'Sin microbús directo (requiere transbordo o Radio Taxi)'
             : hito.paradaPrincipal.lineas.map((l) => l.linea).join(', ');
+          const recomendacionEconomica = hito.sinMicrobusDirectoHospital
+            ? 'Sin microbús directo desde este punto (transbordo vía Estación Quilpué).'
+            : `Microbús (${lineasMicro}) — pasaje rebajado con cédula.`;
+          const detalleCompacto =
+            `🚌 <b>1. Microbús:</b> ${lineasMicro}\n` +
+            `🚕 <b>2. Colectivo:</b> 3 líneas registradas en Quilpué (bases y teléfonos verificados)\n` +
+            `🚖 <b>3. Radio Taxi:</b> Radio Taxi Mercurio y Taxi-Traam (puerta a puerta)`;
+
+          this.comparativeFlowService?.setSessionDetails?.(
+            chatId.toString(),
+            `📖 <b>DETALLE COMPLETO DESDE ${hitoSafe.toUpperCase()}</b>\n` +
+              `📌 <i>${dirSafe}</i>\n\n` +
+              `⭐ <b>Más económica:</b> ${recomendacionEconomica}\n` +
+              `🪑 <b>Más cómoda (físico):</b> Radio Taxi — puerta a puerta directo al Hospital CAE.\n\n` +
+              `${detalleCompacto}`,
+          );
+
           replyText =
             `📍 <b>Ubicación registrada: ${hitoSafe}</b>\n` +
             `📌 <i>${dirSafe}</i>\n` +
             `🏥 <i>Destino: Hospital CAE de Quilpué (San Martín 1270)</i>\n\n` +
-            `🧭 <b>OPCIONES DISPONIBLES HACIA EL HOSPITAL CAE:</b>\n` +
-            `🚌 <b>1. Microbús:</b> ${lineasMicro}\n` +
-            `🚕 <b>2. Colectivo:</b> 3 líneas registradas en Quilpué (bases y teléfonos verificados)\n` +
-            `🚖 <b>3. Radio Taxi:</b> Radio Taxi Mercurio y Taxi-Traam (puerta a puerta)\n\n` +
-            `👇 <b>Elija abajo entre Microbús, Colectivo o Radio Taxi para ver su paradero y mapa exacto.</b>`;
+            `⭐ <b>OPCIÓN MÁS CONVENIENTE:</b>\n` +
+            `💰 <b>Económico:</b> ${recomendacionEconomica}\n` +
+            `🪑 <b>Físico / comodidad:</b> Radio Taxi — puerta a puerta, sin caminar.\n\n` +
+            `<blockquote expandable>📋 <b>Ver detalle de las 3 modalidades (toca para ver más):</b>\n\n${detalleCompacto}</blockquote>\n\n` +
+            `👇 <b>¿Qué medio prefiere revisar?</b> Elija abajo o toque <b>📖 Ver más detalles</b>.`;
         }
 
         parseMode = 'HTML';
@@ -1184,6 +1271,7 @@ export class TelegramService {
         chat_id: chatId,
         text,
         parse_mode: parseMode,
+        link_preview_options: { is_disabled: true },
       };
 
       if (replyMarkup) {
@@ -1446,31 +1534,52 @@ export class TelegramService {
   private buildColectivosQuilpueMessage(
     destination: string,
     closestQuilpue?: any | null,
+    expanded = false,
   ): string {
     const esc = (t: string) => (this.telegramFormatter ? this.telegramFormatter.escapeHtml(t) : t);
+    const buildColBlock = (col: (typeof CATALOGO_COLECTIVOS_QUILPUE)[number], idx: number) => {
+      const telClean = col.telefono_verificado.replace(/[^\d+]/g, '');
+      return (
+        `<b>${idx + 1}. ${esc(col.nombre_linea)}</b>\n` +
+        `   📍 <b>Base verificada:</b> ${esc(col.base_verificada)}\n` +
+        `   📲 <b>Teléfono:</b> <a href="tel:${telClean}">${esc(col.telefono_verificado)}</a>\n` +
+        `   ℹ️ <i>Paso exacto por Hospital CAE, tarifa y horario: por confirmar al llamar.</i>\n`
+      );
+    };
+
+    const refParadero = closestQuilpue?.parada
+      ? `\n📍 <b>Paradero de referencia cercano (para llamar desde el mismo lugar):</b> 🚏 ${esc(closestQuilpue.parada.nombre)} (a ${closestQuilpue.distanciaMetros} m)` +
+        (closestQuilpue.googleMapsUrl
+          ? `\n🗺️ <a href="${closestQuilpue.googleMapsUrl}">Ver ubicación de referencia en Google Maps</a>\n`
+          : '\n')
+      : `\n📌 <i>Puede llamar directamente desde el mismo lugar donde se encuentra en Quilpué.</i>\n`;
+
+    const notaLegal = `💡 <i>Nota: En taxis colectivos no rige automáticamente la rebaja legal del 50 % de adulto mayor (aplica a buses regulados DTPR).</i>`;
+
+    if (expanded) {
+      let full = `📖 <b>DETALLE COMPLETO DE COLECTIVOS EN QUILPUÉ — ${esc(destination.toUpperCase())}</b>\n`;
+      full += `───────────────────────\n\n`;
+      CATALOGO_COLECTIVOS_QUILPUE.forEach((col, idx) => {
+        full += buildColBlock(col, idx) + '\n';
+      });
+      full += `${notaLegal}\n${refParadero}`;
+      return full;
+    }
+
     let msg = `🚕 <b>COLECTIVOS EN QUILPUÉ — HACIA ${esc(destination.toUpperCase())}</b>\n`;
     msg += `───────────────────────\n\n`;
+    msg += `⭐ <b>Opción intermedia (menos detenciones que el microbús):</b>\n`;
+    msg += buildColBlock(CATALOGO_COLECTIVOS_QUILPUE[0], 0);
+    msg += refParadero;
 
-    CATALOGO_COLECTIVOS_QUILPUE.forEach((col, idx) => {
-      const telClean = col.telefono_verificado.replace(/[^\d+]/g, '');
-      msg += `<b>${idx + 1}. ${esc(col.nombre_linea)}</b>\n`;
-      msg += `   📍 <b>Base verificada:</b> ${esc(col.base_verificada)}\n`;
-      msg += `   📲 <b>Teléfono:</b> <a href="tel:${telClean}">${esc(col.telefono_verificado)}</a>\n`;
-      msg += `   ℹ️ <i>Paso exacto por Hospital CAE, tarifa y horario: por confirmar al llamar.</i>\n\n`;
+    let extra = `📋 <b>Otras líneas registradas y notas (toca para ver más):</b>\n\n`;
+    CATALOGO_COLECTIVOS_QUILPUE.slice(1).forEach((col, idx) => {
+      extra += buildColBlock(col, idx + 1) + '\n';
     });
+    extra += notaLegal;
 
-    msg += `💡 <i>Nota: En taxis colectivos no rige automáticamente la rebaja legal del 50 % de adulto mayor (aplica a buses regulados DTPR).</i>\n`;
-
-    if (closestQuilpue?.parada) {
-      const p = closestQuilpue.parada;
-      msg += `\n📍 <b>Su paradero de referencia más cercano en Quilpué (para llamar desde el mismo lugar):</b>\n`;
-      msg += `🚏 <b>${esc(p.nombre)}</b> (a ${closestQuilpue.distanciaMetros} m)\n`;
-      if (closestQuilpue.googleMapsUrl) {
-        msg += `🗺️ <a href="${closestQuilpue.googleMapsUrl}">Ver ubicación de referencia en Google Maps</a>\n`;
-      }
-    } else {
-      msg += `\n📌 <i>Puede llamar directamente desde el mismo lugar donde se encuentra en Quilpué (o tocar <b>📍 Compartir mi ubicación</b> abajo para ver su paradero de referencia más cercano).</i>`;
-    }
+    msg += `\n<blockquote expandable>${extra.trim()}</blockquote>\n`;
+    msg += `👇 <b>¿Quiere ver otra opción?</b> Toque <b>📖 Ver más detalles</b> o cambie a Microbús / Radio Taxi abajo.`;
 
     return msg;
   }

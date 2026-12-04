@@ -83,10 +83,6 @@ export class FormatterService {
       tarifaAdultoMayor: '$150',
       frecuencia: 'Cada 10-15 min',
     };
-    text += `🚌 *1. Microbús (${mb.lineas})*\n`;
-    text += `💰 Adulto mayor: *${mb.tarifaAdultoMayor}* | General: ${mb.tarifaGeneral}\n`;
-    text += `⏱️ Frecuencia: ${mb.frecuencia} | Rampa de acceso\n\n`;
-
     // Bloque 2: Colectivos (Tercera modalidad - HU #5)
     const col = data.colectivo || {
       lineas: 'Líneas 1, 2, 3, 4',
@@ -94,25 +90,46 @@ export class FormatterService {
       tarifaAdultoMayor: '$600',
       frecuencia: 'Cada 4-6 min',
     };
-    text += `🚕 *2. Colectivo (${col.lineas})*\n`;
-    text += `💰 Tarifa general: *${col.tarifaGeneral}*\n`;
-    text += `⏱️ Frecuencia: ${col.frecuencia} | Parada a solicitud\n\n`;
-
     // Bloque 3: Radiotaxis
     const tx = data.radiotaxi || {
       centrales: 'Taxiexpress Quilpué, Transporte 24 Horas',
       tarifaBase: '$2.500 - $3.200',
       tiempoEspera: 'Inmediato / Domicilio',
     };
-    text += `🚖 *3. Radio Taxi Directo (${tx.centrales})*\n`;
-    text += `💰 Tarifa estimada: *${tx.tarifaBase}*\n`;
-    text += `📞 Servicio puerta a puerta | 24 Horas\n\n`;
 
+    const recommendationBlock =
+      `⭐ *Opción más conveniente según tu necesidad:*\n` +
+      `💰 *Más económica:* Microbús (${mb.lineas}) — con tarifa rebajada con cédula.\n` +
+      `🪑 *Más cómoda (físico / sin caminar):* Radio Taxi — traslado puerta a puerta.\n\n`;
+
+    text += recommendationBlock;
+
+    let detailsText = '';
+    detailsText += `🚌 *1. Microbús (${mb.lineas})*\n`;
+    detailsText += `💰 Adulto mayor: *${mb.tarifaAdultoMayor}* | General: ${mb.tarifaGeneral}\n`;
+    detailsText += `⏱️ Frecuencia: ${mb.frecuencia} | Rampa de acceso\n\n`;
+
+    detailsText += `🚕 *2. Colectivo (${col.lineas})*\n`;
+    detailsText += `💰 Tarifa general: *${col.tarifaGeneral}*\n`;
+    detailsText += `⏱️ Frecuencia: ${col.frecuencia} | Parada a solicitud\n\n`;
+
+    detailsText += `🚖 *3. Radio Taxi Directo (${tx.centrales})*\n`;
+    detailsText += `💰 Tarifa estimada: *${tx.tarifaBase}*\n`;
+    detailsText += `📞 Servicio puerta a puerta | 24 Horas\n\n`;
+
+    text += detailsText;
     text += `👇 *¿Cuál medio prefieres usar hoy?*\n`;
-    text += `Responde *1* para Micro, *2* para Colectivo o *3* para Radio Taxi.`;
+    text += `Responde *1* para Micro, *2* para Colectivo, *3* para Radio Taxi o *Ver más detalles*.`;
+
+    const compactText =
+      `🧭 *Opciones hacia ${destination}:*\n\n` +
+      recommendationBlock +
+      `📖 Responde *Ver más detalles* para ver el desglose completo, o elige *1* (Micro), *2* (Colectivo) o *3* (Radio Taxi).`;
 
     return {
       text,
+      compactText,
+      detailsText: detailsText.trim(),
       destination,
       options: [
         { id: 'opt_micro', label: '1. Microbús 🚌', tipo: 'microbus' },

@@ -415,6 +415,7 @@ describe('TelegramService', () => {
           chat_id: 123456,
           text: '<b>Hola</b> Limache',
           parse_mode: 'HTML',
+          link_preview_options: { is_disabled: true },
         },
       );
     });
@@ -1634,12 +1635,74 @@ describe('TelegramService', () => {
       const botonesTrasMicro = (resMicro.replyMarkup?.keyboard || []).flat().map((b: any) => b.text);
       expect(botonesTrasMicro).not.toContain('📍 Compartir mi ubicación');
 
-      // Paso 3: Tocar "📍 Belloto Sur" y luego "🚌 Microbús" -> Tierras Rojas (107 y 119) + bajada PR-Q-054
+      // Paso 3: Tocar "📍 Belloto Sur" y luego "🚌 Microbús" -> solo línea más conveniente + botón "🚌 Ver otras líneas" + bajada PR-Q-054
       await predefService.syncTelegramEventWithRoutes(901, '📍 Belloto Sur', 'Juan');
       const resBellotoMicro = await predefService.syncTelegramEventWithRoutes(901, '🚌 Microbús', 'Juan');
       expect(resBellotoMicro.replyText).toContain('Tierras Rojas esq. El Alba');
-      expect(resBellotoMicro.replyText).toContain('Línea 107');
+      expect(resBellotoMicro.replyText.match(/Tierras Rojas esq\. El Alba/g)?.length).toBe(1);
+      expect(resBellotoMicro.replyText).toContain('Línea 119');
+      expect(resBellotoMicro.replyText).toContain('Tarifa Adulto Mayor');
+      expect(resBellotoMicro.replyText).toContain('¿Quiere ver otra opción?');
       expect(resBellotoMicro.replyText).toContain('San Martín esq. Buenos Aires (PR-Q-054)');
+      const botonesBelloto = (resBellotoMicro.replyMarkup?.keyboard || []).flat().map((b: any) => b.text);
+      expect(botonesBelloto).toContain('🚌 Ver otras líneas');
+    });
+
+    it('debe entregar el resto de líneas al tocar "🚌 Ver otras líneas" y el detalle completo con "📖 Ver más detalles"', async () => {
+      let savedDetails: string | null = null;
+      let savedLoc: { latitude: number; longitude: number } | null = null;
+      const flowMock: any = {
+        setSessionDestination: jest.fn(),
+        getSessionDestination: jest.fn(() => 'Hospital de Quilpué'),
+        setSessionLocation: jest.fn((_u: string, latitude: number, longitude: number) => {
+          savedLoc = { latitude, longitude };
+        }),
+        getSessionLocation: jest.fn(() => savedLoc),
+        setSessionOrigin: jest.fn(),
+        setSessionMode: jest.fn(),
+        setSessionDetails: jest.fn((_u: string, details: string) => {
+          savedDetails = details;
+        }),
+        getSessionDetails: jest.fn(() => savedDetails),
+        clearSession: jest.fn(() => {
+          savedDetails = null;
+          savedLoc = null;
+        }),
+      };
+
+      const { TelegramFormatterService: RealTelegramFormatter } = require('../formatter/telegram-formatter.service');
+      const detailsService = new TelegramService(
+        { get: jest.fn().mockReturnValue(mockBotToken) } as any,
+        new RealTelegramFormatter(),
+        undefined,
+        { getRoutesForDestination: jest.fn().mockResolvedValue([]) } as any,
+        undefined,
+        undefined,
+        undefined,
+        { findClosestStops: jest.fn().mockResolvedValue([]) } as any,
+        flowMock,
+      );
+
+      const resMall = await detailsService.syncTelegramEventWithRoutes(902, '🏬 Mall Plaza del Sol', 'María');
+      expect(resMall.replyText).toContain('OPCIÓN MÁS CONVENIENTE');
+      expect(resMall.replyText).toContain('<blockquote expandable>');
+      const botones = (resMall.replyMarkup?.keyboard || []).flat().map((b: any) => b.text);
+      expect(botones).toContain('📖 Ver más detalles');
+
+      const resDetails = await detailsService.syncTelegramEventWithRoutes(902, '📖 Ver más detalles', 'María');
+      expect(resDetails.intent).toBe('VerMasDetalles');
+      expect(resDetails.replyText).toContain('DETALLE COMPLETO');
+      expect(resDetails.replyText).not.toContain('<blockquote expandable>');
+
+      // Ahora elige Microbús -> muestra solo Línea 119 y botón "🚌 Ver otras líneas" -> al tocarlo muestra Línea 111 y Línea 107
+      const resMicro = await detailsService.syncTelegramEventWithRoutes(902, '🚌 Microbús', 'María');
+      expect(resMicro.replyText).toContain('Línea 119');
+      expect(resMicro.replyText).not.toContain('Opción 2');
+      const resOtras = await detailsService.syncTelegramEventWithRoutes(902, '🚌 Ver otras líneas', 'María');
+      expect(resOtras.intent).toBe('VerOtrasLineas');
+      expect(resOtras.replyText).toContain('OTRAS LÍNEAS');
+      expect(resOtras.replyText).toContain('Línea 111');
+      expect(resOtras.replyText).toContain('Línea 107');
     });
   });
 });

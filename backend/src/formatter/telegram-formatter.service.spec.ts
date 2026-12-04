@@ -347,5 +347,78 @@ describe('TelegramFormatterService', () => {
       expect(res.text).toContain('San Martín esq. Buenos Aires (PR-Q-054)');
       expect(res.text).toContain('https://maps.google.com/?q=-33.0521398,-71.4333503');
     });
+
+    it('debe destacar recomendación económica/física y achicar detalles con blockquote expandable estilo WhatsApp', () => {
+      const comp = service.formatComparativeResponse('Hospital de Quilpué', {
+        microbus: {
+          lineas: 'Línea 107, Línea 111, Línea 119',
+          tarifaGeneral: 'No verificada',
+          tarifaAdultoMayor: 'No verificada',
+          frecuencia: 'Cada ~11 min',
+        },
+        colectivo: {
+          lineas: 'Sin datos verificados',
+          tarifaGeneral: 'No verificada',
+          tarifaAdultoMayor: 'No verificada',
+          frecuencia: 'No verificada',
+        },
+        radiotaxi: {
+          centrales: 'Radio Taxi Mercurio, Taxi-Traam',
+          tarifaBase: 'Consultar con la central',
+          tiempoEspera: 'No verificado',
+        },
+      }) as any;
+
+      expect(comp.text).toContain('OPCIÓN MÁS CONVENIENTE SEGÚN TU NECESIDAD');
+      expect(comp.text).toContain('Más económica:');
+      expect(comp.text).toContain('Más cómoda (físico / sin caminar):');
+      expect(comp.text).toContain('<blockquote expandable>');
+      expect(comp.text).toContain('📖 Ver más detalles');
+      expect(comp.fullDetailsText).toContain('DETALLE COMPLETO DE OPCIONES');
+      const botones = comp.reply_markup.keyboard.flat().map((b: any) => b.text);
+      expect(botones).toContain('📖 Ver más detalles');
+
+      const stops = service.formatNearbyStopsResponse(
+        [
+          {
+            parada: {
+              nombre: 'Av. Los Carrera esq. Cumming',
+              direccion: 'Av. Los Carrera esq. Cumming, Quilpué',
+              lineasAsociadas: 'Línea 107, Línea 111, Línea 119',
+              fuenteUrl: 'https://dtpr.gob.cl',
+            },
+            distanciaMetros: 140,
+            radioAmpliado: false,
+            googleMapsDirectionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=-33.0482,-71.4414',
+          },
+          {
+            parada: {
+              nombre: 'Av. Los Carrera esq. Arturo Prat',
+              direccion: 'Av. Los Carrera esq. Arturo Prat, Quilpué',
+              lineasAsociadas: 'Línea 107, Línea 111, Línea 119',
+              fuenteUrl: 'https://dtpr.gob.cl',
+            },
+            distanciaMetros: 320,
+            radioAmpliado: false,
+            googleMapsDirectionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=-33.0468,-71.4449',
+          },
+        ],
+        'Hospital de Quilpué',
+      ) as any;
+
+      expect(stops.text).toContain('⭐ Más conveniente (💰 económico)');
+      expect(stops.text).toContain('Tarifa Adulto Mayor');
+      expect(stops.text).toContain('50 %');
+      expect(stops.text).toContain('¿Quiere ver otra opción?');
+      expect(stops.text).toContain('🚌 Ver otras líneas');
+      // No repite dos veces el paradero de subida ni satura con Opción 2 en el primer mensaje
+      expect(stops.text.match(/Av\. Los Carrera esq\. Cumming/g)?.length).toBe(1);
+      expect(stops.text).not.toContain('Opción 2');
+      expect(stops.hasOtherLines).toBe(true);
+      expect(stops.otherLinesText).toContain('Opción 2');
+      expect(stops.otherLinesText).toContain('Av. Los Carrera esq. Arturo Prat');
+      expect(stops.fullDetailsText).toContain('DETALLE COMPLETO DE PARADEROS');
+      expect(stops.fullDetailsText).not.toContain('<blockquote expandable>');
+    });
   });
 });

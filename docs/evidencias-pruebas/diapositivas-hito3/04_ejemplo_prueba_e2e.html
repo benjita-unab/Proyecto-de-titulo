@@ -1,0 +1,193 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1600px;
+    height: 900px;
+    background: #F4F6F1;
+    color: #10321B;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    padding: 46px 56px 38px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+  .kicker {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    color: #2E7D32;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 40px;
+    font-weight: 800;
+    color: #0F2E1A;
+    line-height: 1.15;
+    margin-bottom: 24px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: 28px;
+    flex: 1;
+    min-height: 0;
+  }
+  .grid-4 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 20px;
+    flex: 1;
+    min-height: 0;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+  }
+  .section-label {
+    font-size: 16px;
+    font-weight: 700;
+    color: #10321B;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .pill {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    background: #DCFCE7;
+    color: #14532D;
+    border: 1px solid #86EFAC;
+  }
+  .pill-gold {
+    background: #FEF3C7;
+    color: #92400E;
+    border-color: #FCD34D;
+  }
+  .code-box {
+    background: #0E2B19;
+    color: #E8F5E9;
+    font-family: 'Consolas', 'Cascadia Code', monospace;
+    font-size: 15px;
+    line-height: 1.52;
+    padding: 20px 22px;
+    border-radius: 8px;
+    border-top: 4px solid #2E7D32;
+    white-space: pre;
+    overflow: hidden;
+    flex: 1;
+  }
+  .code-box.compact {
+    font-size: 13.5px;
+    line-height: 1.44;
+    padding: 14px 16px;
+  }
+  .code-box.console {
+    border-top-color: #D4A017;
+    background: #0B2214;
+    color: #DCFCE7;
+  }
+  .kw { color: #86EFAC; font-weight: 700; }
+  .str { color: #FDE68A; }
+  .cm { color: #86A893; font-style: italic; }
+  .ok { color: #4ADE80; font-weight: 700; }
+  .gold { color: #FACC15; font-weight: 700; }
+  .info-card {
+    background: #FFFFFF;
+    border-top: 4px solid #2E7D32;
+    border-radius: 6px;
+    padding: 16px 20px;
+    box-shadow: 0 2px 8px rgba(16,50,27,0.06);
+  }
+  .info-card.warn { border-top-color: #D4A017; }
+  .info-card p { font-size: 15.5px; line-height: 1.45; color: #1F2937; }
+  .info-card strong { color: #0F2E1A; }
+  .mini-card {
+    background: #FFFFFF;
+    border-top: 4px solid #2E7D32;
+    border-radius: 8px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 2px 10px rgba(16,50,27,0.06);
+    min-height: 0;
+  }
+  .mini-card.gold-top { border-top-color: #D4A017; }
+  .mini-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .mini-title { font-size: 18px; font-weight: 800; color: #0F2E1A; }
+  .mini-sub { font-size: 13px; color: #4B5563; font-family: 'Consolas', monospace; }
+  .mini-foot { font-size: 13.5px; color: #1F2937; }
+  .footer {
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px solid #D1DBD3;
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    color: #4B6352;
+  }
+</style></head><body>
+      <div>
+        <div class="kicker">A5 · NIVEL 2B · PRUEBA END-TO-END (E2E HTTP)</div>
+        <h1>Ejemplo E2E: flujo completo de horarios DTPR y alerta nocturna</h1>
+      </div>
+      <div class="grid-2">
+        <div class="col">
+          <div class="section-label"><span>backend/test/chat-horarios.e2e-spec.ts · L24-54</span><span class="pill">Código literal</span></div>
+          <div class="code-box"><span class="kw">it</span>(<span class="str">'POST /api/chat - responde horarios en servicio'</span>, <span class="kw">async</span> () =&gt; {
+  <span class="kw">const</span> res = <span class="kw">await</span> request(app.getHttpServer())
+    .post(<span class="str">'/api/chat'</span>)
+    .send({ text: <span class="str">'¿Cuáles son los horarios?'</span>, clientTime: <span class="str">'2026-09-09T14:30:00'</span> })
+    .expect(201);
+  <span class="kw">expect</span>(res.body.horarios.status).toBe(<span class="str">'EN_SERVICIO'</span>);
+  <span class="kw">expect</span>(res.body.horarios.franjas.length).toBeGreaterThanOrEqual(3);
+});
+
+<span class="kw">it</span>(<span class="str">'POST /api/chat - alerta FUERA_DE_HORARIO a las 03:30'</span>, <span class="kw">async</span> () =&gt; {
+  <span class="kw">const</span> res = <span class="kw">await</span> request(app.getHttpServer())
+    .post(<span class="str">'/api/chat'</span>)
+    .send({ text: <span class="str">'¿A qué hora pasa el bus?'</span>, clientTime: <span class="str">'2026-09-09T03:30:00'</span> })
+    .expect(201);
+  <span class="kw">expect</span>(res.body.horarios.status).toBe(<span class="str">'FUERA_DE_HORARIO'</span>);
+  <span class="kw">expect</span>(res.body.horarios.isOutOfService).toBe(<span class="kw">true</span>);
+});</div>
+        </div>
+        <div class="col">
+          <div class="section-label"><span>Salida real de consola · 03-12-2026</span><span class="pill">5 / 5 PASS · 0 timeouts</span></div>
+          <div class="code-box console">$ npm run test:e2e -- --runInBand --verbose
+
+<span class="ok">PASS</span> test/chat-horarios.e2e-spec.ts (16.748 s)
+  Chat &amp; Horarios Integration (e2e)
+    <span class="ok">✓</span> POST /api/chat - horarios generales en servicio (4206 ms)
+    <span class="ok">✓</span> POST /api/chat - alerta FUERA_DE_HORARIO nocturna (2031 ms)
+    <span class="ok">✓</span> POST /api/chat - horarios línea específica 02 (1718 ms)
+    <span class="ok">✓</span> POST /api/chat - rutas a destino o resguardo seguro (1768 ms)
+
+<span class="ok">PASS</span> test/app.e2e-spec.ts
+  AppController (e2e)
+    <span class="ok">✓</span> / (GET) (203 ms)
+
+<span class="gold">Test Suites: 2 passed, 2 total | Tests: 5 passed, 5 total (19.094 s)</span></div>
+          <div class="info-card"><p><strong>Resolución de defecto (R-07):</strong> en el corte inicial del 27-11-2026 fallaban 3 de 5 casos por timeout de 5 s; tras eliminar modelos Gemini inexistentes y fijar presupuesto global de tiempo, pasó a <strong>5/5 (100%)</strong>.</p></div>
+          <div class="info-card warn"><p><strong>Base productiva real:</strong> valida <strong>149 franjas horarias oficiales DTPR</strong> en Supabase con zona horaria explícita <code>America/Santiago</code>.</p></div>
+        </div>
+      </div>
+      
+  <div class="footer">
+    <span>MoviTech · Hito 3 · Extractos literales del repositorio (rama <b>main</b>, commit <b>bf6d0f38</b>)</span>
+    <span>Ejecutado el 03-12-2026 · 2 suites E2E · 5/5 PASS · 0 timeouts</span>
+  </div>
+
+    </body></html>

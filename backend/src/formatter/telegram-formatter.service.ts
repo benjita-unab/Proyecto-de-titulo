@@ -31,6 +31,41 @@ export class TelegramFormatterService {
   }
 
   /**
+   * Evita mostrar dos veces seguidas el mismo paradero de subida cuando
+   * `direccion` repite la misma intersección que `nombre` (ej. "Av. Los Carrera esq. Cumming"
+   * y "Av. Los Carrera esq. Cumming, Quilpué (vereda sur...)").
+   */
+  private formatUniqueStopLocation(nombre?: string, direccion?: string): string {
+    const cleanName = (nombre || '').trim();
+    const cleanAddr = (direccion || '').trim();
+    if (!cleanAddr) return cleanName;
+    if (!cleanName) return cleanAddr;
+
+    const norm = (s: string) =>
+      s
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+    const normName = norm(cleanName);
+    const normAddr = norm(cleanAddr);
+
+    if (normAddr === normName) {
+      return cleanName;
+    }
+    if (normAddr.startsWith(normName)) {
+      // `direccion` ya incluye `nombre` al principio y agrega detalle útil (ej. vereda/comuna)
+      return cleanAddr;
+    }
+    if (normName.startsWith(normAddr)) {
+      return cleanName;
+    }
+    return `${cleanName} (${cleanAddr})`;
+  }
+
+  /**
    * Plantilla 1: Rutas de Transporte Público (Microbuses de Limache)
    * Diseñada con alta legibilidad para adultos mayores:
    * - Emojis institucionales: 🚌, 📍, ⏱️, 💰, 🗺️
@@ -175,10 +210,10 @@ export class TelegramFormatterService {
     }
 
     let message = `🚕 <b>DIRECTORIO OFICIAL DE RADIO TAXIS - ${tituloComuna}</b>\n`;
-    message += `🛡️ <i>Bases autorizadas y recomendadas para traslados seguros</i>\n`;
+    message += `🛡️ <i>Opción más cómoda en lo físico (puerta a puerta, sin caminatas)</i>\n`;
     message += `───────────────────────\n\n`;
 
-    taxis.forEach((taxi, idx) => {
+    const buildTaxiBlock = (taxi: RadioTaxiDto, idx: number): string => {
       const nombreSafe = this.escapeHtml(taxi.nombre);
       const baseSafe = this.escapeHtml(taxi.direccionBase);
       const telFormatSafe = this.escapeHtml(taxi.telefonoFormateado);
@@ -186,13 +221,27 @@ export class TelegramFormatterService {
       const horarioSafe = this.escapeHtml(taxi.horarioAtencion);
       const telClean = taxi.telefono.replace(/[^\d+]/g, '');
 
-      message += `<b>${idx + 1}. ${nombreSafe}</b>\n`;
-      message += `   📍 <b>Base:</b> ${baseSafe}\n`;
-      message += `   📞 <b>Llamar:</b> ${telClean}\n`;
-      message += `   📲 <b>Llamada directa:</b> <a href="tel:${telClean}">${telFormatSafe}</a> (<code>${telFormatSafe}</code>)\n`;
-      message += `   ⏱️ <b>Atención:</b> ${horarioSafe}\n`;
-      message += `   💰 <b>Tarifa estimada:</b> ${tarifaSafe}\n\n`;
-    });
+      return (
+        `<b>${idx + 1}. ${nombreSafe}</b>\n` +
+        `   📍 <b>Base:</b> ${baseSafe}\n` +
+        `   📞 <b>Llamar:</b> ${telClean}\n` +
+        `   📲 <b>Llamada directa:</b> <a href="tel:${telClean}">${telFormatSafe}</a> (<code>${telFormatSafe}</code>)\n` +
+        `   ⏱️ <b>Atención:</b> ${horarioSafe}\n` +
+        `   💰 <b>Tarifa estimada:</b> ${tarifaSafe}\n`
+      );
+    };
+
+    // Mostrar la 1ª central verificada de inmediato (mensaje corto y claro)
+    message += buildTaxiBlock(taxis[0], 0) + '\n';
+
+    // Achicar el resto en un recuadro expandible estilo WhatsApp ("Ver más")
+    if (taxis.length > 1) {
+      let extraTaxis = `📋 <b>Otras centrales verificadas (toca para ver más):</b>\n`;
+      taxis.slice(1).forEach((taxi, idx) => {
+        extraTaxis += `\n${buildTaxiBlock(taxi, idx + 1)}`;
+      });
+      message += `<blockquote expandable>${extraTaxis.trim()}</blockquote>\n\n`;
+    }
 
     message += `📌 <i>Toca directamente el número <b>+56...</b> para llamar desde tu celular, o el código para copiarlo.</i>`;
 
@@ -326,27 +375,52 @@ export class TelegramFormatterService {
       tiempoEspera: 'No verificado',
     };
 
+    const hasDirectMicro =
+      mb.lineas &&
+      !/no verificado|sin microbús directo|sin datos/i.test(mb.lineas);
+
+    // Detalle completo (se muestra colapsado estilo WhatsApp en el mensaje principal
+    // y también queda disponible en fullDetailsText para el botón "📖 Ver más detalles")
+    let detailsBody = `🚌 <b>1. MICROBÚS (${this.escapeHtml(mb.lineas)})</b>\n`;
+    detailsBody += `💰 Adulto Mayor: <b>${this.escapeHtml(mb.tarifaAdultoMayor)}</b> | Gral: ${this.escapeHtml(mb.tarifaGeneral)}\n`;
+    detailsBody += `⏱️ Frecuencia: ${this.escapeHtml(mb.frecuencia)}\n\n`;
+
+    detailsBody += `🚕 <b>2. COLECTIVO (${this.escapeHtml(col.lineas)})</b>\n`;
+    detailsBody += `💰 General: <b>${this.escapeHtml(col.tarifaGeneral)}</b>\n`;
+    detailsBody += `⏱️ Frecuencia: ${this.escapeHtml(col.frecuencia)}\n\n`;
+
+    detailsBody += `🚖 <b>3. RADIO TAXI (${this.escapeHtml(tx.centrales)})</b>\n`;
+    detailsBody += `💰 Tarifa estimada: <b>${this.escapeHtml(tx.tarifaBase)}</b>\n`;
+    detailsBody += `📞 Contacta directamente a la central para confirmar disponibilidad.`;
+
     let text = `🧭 <b>OPCIONES DE TRANSPORTE A: ${destClean.toUpperCase()}</b>\n`;
     text += `───────────────────────\n\n`;
 
-    text += `🚌 <b>1. MICROBÚS (${this.escapeHtml(mb.lineas)})</b>\n`;
-    text += `💰 Adulto Mayor: <b>${this.escapeHtml(mb.tarifaAdultoMayor)}</b> | Gral: ${this.escapeHtml(mb.tarifaGeneral)}\n`;
-    text += `⏱️ Frecuencia: ${this.escapeHtml(mb.frecuencia)}\n\n`;
+    text += `⭐ <b>OPCIÓN MÁS CONVENIENTE SEGÚN TU NECESIDAD:</b>\n`;
+    if (hasDirectMicro) {
+      text += `💰 <b>Más económica:</b> <b>Microbús</b> (${this.escapeHtml(mb.lineas)}) — 50 % de rebaja legal adulto mayor con cédula.\n`;
+    } else {
+      text += `💰 <b>Más económica:</b> <b>Microbús</b> (consultar líneas o transbordo disponible).\n`;
+    }
+    text += `🪑 <b>Más cómoda (físico / sin caminar):</b> <b>Radio Taxi</b> — traslado puerta a puerta directo al ingreso.\n\n`;
 
-    text += `🚕 <b>2. COLECTIVO (${this.escapeHtml(col.lineas)})</b>\n`;
-    text += `💰 General: <b>${this.escapeHtml(col.tarifaGeneral)}</b>\n`;
-    text += `⏱️ Frecuencia: ${this.escapeHtml(col.frecuencia)}\n\n`;
+    text += `<blockquote expandable>📋 <b>Ver detalle de las 3 opciones (toca aquí para expandir):</b>\n\n${detailsBody}</blockquote>\n\n`;
+    text += `👇 <b>¿Qué medio prefiere revisar?</b> Elija abajo o toque <b>📖 Ver más detalles</b>.`;
 
-    text += `🚖 <b>3. RADIO TAXI (${this.escapeHtml(tx.centrales)})</b>\n`;
-    text += `💰 Tarifa estimada: <b>${this.escapeHtml(tx.tarifaBase)}</b>\n`;
-    text += `📞 Contacta directamente a la central para confirmar disponibilidad.\n\n`;
-
-    text += `👇 <b>Elige uno de los botones fijos de abajo (Microbús, Colectivo o Radio Taxi) o comparte tu ubicación.</b>`;
+    const fullDetailsText =
+      `📖 <b>DETALLE COMPLETO DE OPCIONES — ${destClean.toUpperCase()}</b>\n` +
+      `───────────────────────\n\n` +
+      `⭐ <b>Guía rápida de elección:</b>\n` +
+      `• 💰 <b>Por economía:</b> Microbús (buses regulados DTPR con tarifa rebajada con cédula).\n` +
+      `• 🪑 <b>Por comodidad física / movilidad:</b> Radio Taxi (puerta a puerta, evita caminatas y esperas de pie).\n` +
+      `• 🚕 <b>Alternativa intermedia:</b> Colectivo (menos detenciones; confirmar trazado y tarifa al llamar).\n\n` +
+      `${detailsBody}\n\n` +
+      `👇 <i>Toca un medio abajo para ver paradero exacto, mapa o teléfonos verificados.</i>`;
 
     const bottomKeyboard = {
       keyboard: [
         [{ text: '🚌 Microbús' }, { text: '🚕 Colectivo' }],
-        [{ text: '🚖 Radio Taxi' }],
+        [{ text: '🚖 Radio Taxi' }, { text: '📖 Ver más detalles' }],
         [{ text: '📍 Compartir mi ubicación', request_location: true }],
         [{ text: '🔄 Otra consulta' }, { text: '✅ Finalizar' }],
       ],
@@ -356,9 +430,10 @@ export class TelegramFormatterService {
 
     return {
       text,
+      fullDetailsText,
       parse_mode: 'HTML',
       reply_markup: bottomKeyboard,
-    };
+    } as TelegramFormattedResponse & { reply_markup?: any; fullDetailsText?: string };
   }
 
   /**
@@ -414,17 +489,21 @@ export class TelegramFormatterService {
     const p = paradaResult.parada;
     const destSafe = destination ? ` hacia ${this.escapeHtml(destination)}` : '';
     const avisoAmpliado = paradaResult.radioAmpliado
-      ? `\nℹ️ <i>Ampliamos la búsqueda a ${paradaResult.distanciaMetros}m para encontrar la opción más accesible.</i>\n`
+      ? `\nℹ️ <i>Ampliamos la búsqueda a ${paradaResult.distanciaMetros} m para encontrar la opción más accesible.</i>\n`
       : '';
+    const paraderoUnico = this.formatUniqueStopLocation(p?.nombre, p?.direccion);
+    const tarifaAdulto =
+      paradaResult.tarifaAdultoMayor ||
+      '50 % de rebaja legal en buses regulados DTPR con cédula de identidad (valor según tramo)';
 
     let text = `📍 <b>PARADA MÁS CERCANA${destSafe.toUpperCase()}</b>\n`;
     text += `───────────────────────\n\n`;
-    text += `🚏 <b>${this.escapeHtml(p.nombre)}</b>\n`;
-    text += `🚶‍♂️ <b>Distancia:</b> A ${paradaResult.distanciaMetros} metros de tu ubicación\n`;
-    text += `🏠 <b>Dirección:</b> ${this.escapeHtml(p.direccion)}\n`;
-    text += `🚌 <b>Servicios que pasan por aquí:</b> ${this.escapeHtml(p.lineasAsociadas || 'Microbuses y Colectivos')}\n`;
-    text += avisoAmpliado + '\n';
-    text += `🗺️ <a href="${paradaResult.googleMapsDirectionsUrl}">Abrir ruta a pie en Google Maps</a>\n`;
+    text += `🚏 <b>${this.escapeHtml(paraderoUnico)}</b>\n`;
+    text += `🚶‍♂️ <b>Caminata:</b> A ${paradaResult.distanciaMetros} m de tu ubicación\n`;
+    text += `🚌 <b>Líneas que pasan:</b> ${this.escapeHtml(p.lineasAsociadas || 'Microbuses y Colectivos')}\n`;
+    text += `💰 <b>Tarifa Adulto Mayor:</b> ${this.escapeHtml(tarifaAdulto)}\n`;
+    text += avisoAmpliado;
+    text += `🗺️ <a href="${paradaResult.googleMapsDirectionsUrl}">Ver ruta a pie en Google Maps</a>\n`;
 
     if (destination && /hospital|cae/i.test(destination)) {
       const refParada = `${p?.nombre || ''} ${p?.direccion || ''}`;
@@ -439,12 +518,12 @@ export class TelegramFormatterService {
         ? 'https://maps.google.com/?q=-33.0521398,-71.4333503'
         : 'https://maps.google.com/?q=-33.0518023,-71.4333552';
 
-      text += `\n🏥 <b>Dónde bajarse (Hospital CAE de Quilpué — San Martín 1270):</b>\n`;
+      text += `\n🏥 <b>Dónde bajarse (Hospital CAE — San Martín 1270):</b>\n`;
       text += `🚏 <b>${paraderoBajada}</b> (frente al ingreso del hospital)\n`;
       text += `🗺️ <a href="${mapsBajadaUrl}">Ver paradero de bajada en Google Maps</a>\n`;
     }
 
-    text += `\n💡 <i>Tip: Toca el enlace para abrir directamente tu app de mapas con la ruta caminable paso a paso.</i>`;
+    text += `\n👇 <b>¿Quiere ver otra opción?</b> Puede elegir Colectivo o Radio Taxi abajo.`;
 
     return {
       text,
@@ -495,9 +574,10 @@ export class TelegramFormatterService {
       radioAmpliado: boolean;
       googleMapsDirectionsUrl: string;
       frecuencia?: string;
+      tarifaAdultoMayor?: string;
     }>,
     destination: string,
-  ): TelegramFormattedResponse {
+  ): TelegramFormattedResponse & { fullDetailsText?: string; otherLinesText?: string; hasOtherLines?: boolean } {
     const destSafe = this.escapeHtml(destination);
     if (results.length === 0) {
       return {
@@ -506,31 +586,47 @@ export class TelegramFormatterService {
           `Aún no tenemos paraderos y recorridos verificados para este destino. ` +
           `No estimaremos una línea ni cambiaremos tu ubicación.`,
         parse_mode: 'HTML',
+        hasOtherLines: false,
       };
     }
 
-    let text = `📍 <b>PARADEROS HACIA ${destSafe.toUpperCase()}</b>\n\n`;
-    results.slice(0, 3).forEach((result, index) => {
-      const label = index === 0 ? '⭐ Más conveniente' : `Opción ${index + 1}`;
-      text += `<b>${label}: ${this.escapeHtml(result.parada.lineasAsociadas)}</b>\n`;
-      text += `🚏 ${this.escapeHtml(result.parada.nombre)}\n`;
-      text += `📍 ${this.escapeHtml(result.parada.direccion)}\n`;
-      text += `🚶 Distancia aproximada: ${result.distanciaMetros} m`;
+    const topStops = results.slice(0, 3);
+    const primary = topStops[0];
+    const secondary = topStops.slice(1);
+    const DEFAULT_TARIFA_AM =
+      '50 % de rebaja legal en buses regulados DTPR presentando su cédula (valor según tramo)';
+
+    const buildStopBlock = (
+      result: (typeof topStops)[number],
+      label: string,
+      includeSource: boolean,
+    ): string => {
+      const ubicacionUnica = this.formatUniqueStopLocation(
+        result.parada.nombre,
+        result.parada.direccion,
+      );
+      const tarifaAM = result.tarifaAdultoMayor || DEFAULT_TARIFA_AM;
+      let block = `<b>${label}: ${this.escapeHtml(result.parada.lineasAsociadas)}</b>\n`;
+      block += `🚏 <b>Subida:</b> ${this.escapeHtml(ubicacionUnica)}\n`;
+      block += `🚶 Caminata: ~${result.distanciaMetros} m`;
       if (result.radioAmpliado) {
-        text += ` (búsqueda ampliada a ${result.distanciaMetros} m)`;
+        block += ` (radio ampliado)`;
       }
       if (result.frecuencia) {
-        text += `\n⏱️ Frecuencia: ${this.escapeHtml(result.frecuencia)}`;
+        block += `\n⏱️ Frecuencia: ${this.escapeHtml(result.frecuencia)}`;
       }
-      text += `\n🗺️ <a href="${result.googleMapsDirectionsUrl}">Ver ruta a pie</a>\n`;
-      if (result.parada.fuenteUrl) {
-        text += `🔎 <a href="${this.escapeHtml(result.parada.fuenteUrl)}">Fuente consultada</a>\n`;
+      block += `\n💰 <b>Tarifa Adulto Mayor:</b> ${this.escapeHtml(tarifaAM)}`;
+      block += `\n🗺️ <a href="${result.googleMapsDirectionsUrl}">Ver ruta a pie en Google Maps</a>`;
+      if (includeSource && result.parada.fuenteUrl) {
+        block += `\n🔎 <a href="${this.escapeHtml(result.parada.fuenteUrl)}">Fuente oficial DTPR</a>`;
       }
-      text += '\n';
-    });
+      return block;
+    };
 
+    // Bloque de bajada frente al Hospital CAE
+    let bajadaBlock = '';
     if (/hospital|cae/i.test(destination)) {
-      const primeraParada = `${results[0]?.parada?.nombre || ''} ${results[0]?.parada?.direccion || ''}`;
+      const primeraParada = `${primary?.parada?.nombre || ''} ${primary?.parada?.direccion || ''}`;
       const vieneDesdeBellotoOLosPinos =
         /tierras\s+rojas|belloto|las\s+palmas|marga\s+marga|peyronet|los\s+pinos|baquedano|troncos/i.test(
           primeraParada,
@@ -542,12 +638,68 @@ export class TelegramFormatterService {
         ? 'https://maps.google.com/?q=-33.0521398,-71.4333503'
         : 'https://maps.google.com/?q=-33.0518023,-71.4333552';
 
-      text += `🏥 <b>Dónde bajarse (Hospital CAE de Quilpué — San Martín 1270):</b>\n`;
-      text += `🚏 <b>${paraderoBajada}</b> (frente al ingreso del hospital)\n`;
-      text += `🗺️ <a href="${mapsBajadaUrl}">Ver paradero de bajada en Google Maps</a>\n`;
+      bajadaBlock =
+        `🏥 <b>Dónde bajarse (Hospital CAE de Quilpué — San Martín 1270):</b>\n` +
+        `🚏 <b>${paraderoBajada}</b> (frente al ingreso del hospital)\n` +
+        `🗺️ <a href="${mapsBajadaUrl}">Ver paradero de bajada en Google Maps</a>\n`;
     }
 
-    return { text, parse_mode: 'HTML' };
+    // Recomendación física breve y clara
+    const avisoFisico =
+      primary.distanciaMetros > 300
+        ? `🪑 <i>Si le cuesta caminar ${primary.distanciaMetros} m, puede pedir un Radio Taxi puerta a puerta abajo.</i>\n`
+        : `🪑 <i>Si prefiere evitar caminar (${primary.distanciaMetros} m), puede pedir un Radio Taxi puerta a puerta abajo.</i>\n`;
+
+    // Mensaje principal CORTO y directo: solo la línea más conveniente + bajada + tarifa adulto mayor
+    let text = `🚌 <b>LÍNEA MÁS CONVENIENTE HACIA ${destSafe.toUpperCase()}</b>\n\n`;
+    text += buildStopBlock(primary, '⭐ Más conveniente (💰 económico)', false) + '\n\n';
+    if (bajadaBlock) {
+      text += bajadaBlock + '\n';
+    }
+    text += avisoFisico + '\n';
+
+    if (secondary.length > 0) {
+      const plural = secondary.length === 1 ? 'otra línea disponible' : `${secondary.length} otras líneas disponibles`;
+      text += `👇 <b>¿Quiere ver otra opción?</b> Toque <b>🚌 Ver otras líneas</b> (${plural}) o cambie a Colectivo / Radio Taxi abajo.`;
+    } else {
+      text += `👇 <b>¿Quiere ver otra opción?</b> Puede elegir Colectivo o Radio Taxi abajo.`;
+    }
+
+    // Texto dedicado para el botón "🚌 Ver otras líneas" (y "📖 Ver más detalles")
+    let otherLinesText = `🚌 <b>OTRAS LÍNEAS HACIA ${destSafe.toUpperCase()}</b>\n`;
+    otherLinesText += `───────────────────────\n\n`;
+    if (secondary.length > 0) {
+      secondary.forEach((result, idx) => {
+        otherLinesText += buildStopBlock(result, `Opción ${idx + 2}`, true) + '\n\n';
+      });
+    } else {
+      otherLinesText += `Por ahora solo existe la opción principal verificada desde su ubicación:\n\n`;
+      otherLinesText += buildStopBlock(primary, '⭐ Más conveniente (💰 económico)', true) + '\n\n';
+    }
+    if (bajadaBlock) {
+      otherLinesText += bajadaBlock + '\n';
+    }
+    otherLinesText += `👇 <b>¿Quiere ver otra opción?</b> Puede cambiar a Colectivo o Radio Taxi abajo.`;
+
+    // Versión completa con todas las opciones y fuentes
+    let fullDetailsText = `📖 <b>DETALLE COMPLETO DE PARADEROS — ${destSafe.toUpperCase()}</b>\n`;
+    fullDetailsText += `───────────────────────\n\n`;
+    topStops.forEach((result, index) => {
+      const label = index === 0 ? '⭐ Más conveniente (💰 económico)' : `Opción ${index + 1}`;
+      fullDetailsText += buildStopBlock(result, label, true) + '\n\n';
+    });
+    if (bajadaBlock) {
+      fullDetailsText += bajadaBlock + '\n';
+    }
+    fullDetailsText += avisoFisico;
+
+    return {
+      text,
+      otherLinesText,
+      fullDetailsText,
+      hasOtherLines: secondary.length > 0,
+      parse_mode: 'HTML',
+    };
   }
 }
 
